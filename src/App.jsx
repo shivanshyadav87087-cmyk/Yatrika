@@ -75,7 +75,7 @@ export default function App() {
         onNavigate={handleNavigateView} 
       />
       
-      <main className="pt-20">
+      <main className="pt-28">
         {/* Dynamic Content Views */}
         <AnimatePresence mode="wait">
           
