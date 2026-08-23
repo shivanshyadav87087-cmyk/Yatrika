@@ -1,5 +1,5 @@
 import React from 'react';
-import { Wrench } from 'lucide-react';
+import { Wrench, Mail } from 'lucide-react';
 
 export default function MaintenanceView() {
   return (
@@ -55,6 +55,20 @@ export default function MaintenanceView() {
           <div className="w-2.5 h-2.5 rounded-full bg-[#e8734a] animate-bounce" style={{ animationDelay: '0s' }} />
           <div className="w-2.5 h-2.5 rounded-full bg-[#e8734a] animate-bounce" style={{ animationDelay: '0.15s' }} />
           <div className="w-2.5 h-2.5 rounded-full bg-[#e8734a] animate-bounce" style={{ animationDelay: '0.3s' }} />
+        </div>
+
+        {/* Contact Admin Box */}
+        <div className="pt-6 border-t border-[#e8734a]/20 space-y-3">
+          <span className="text-xs font-mono font-bold text-[#e8734a] uppercase tracking-wider block">
+            📬 Have Questions or Emergency Inquiries?
+          </span>
+          <a
+            href="mailto:shivanshyadav87087@gmail.com?subject=Yatrika%20Platform%20Inquiry"
+            className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-[#e8734a] hover:bg-[#d56239] text-[#1e3d2f] font-bold text-xs shadow-xl transition-all hover:scale-105 cursor-pointer"
+          >
+            <Mail className="w-4 h-4 text-[#1e3d2f]" />
+            <span>Contact Platform Admin</span>
+          </a>
         </div>
 
       </div>
