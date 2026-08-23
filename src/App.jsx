@@ -77,17 +77,17 @@ export default function App() {
             </div>
           </div>
 
-          {/* Contact Admin Section */}
+          {/* Contact Admin Section (Hidden Email in Text, Functional Action Button) */}
           <div className="pt-6 border-t border-slate-800 space-y-3">
             <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider block">
-              📬 Contact Platform Administrator
+              📬 Have Questions or Platform Inquiries?
             </span>
             <a
-              href="mailto:shivanshyadav87087@gmail.com"
-              className="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-xl transition-all hover:scale-105 cursor-pointer"
+              href="mailto:shivanshyadav87087@gmail.com?subject=Yatrika%20Platform%20Inquiry"
+              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-xl transition-all hover:scale-105 cursor-pointer"
             >
               <Mail className="w-4 h-4 text-slate-950" />
-              <span>Contact Admin: shivanshyadav87087@gmail.com</span>
+              <span>Contact Platform Admin</span>
             </a>
           </div>
         </motion.div>
