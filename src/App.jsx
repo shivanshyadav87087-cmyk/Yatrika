@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import Chatbot from './components/Chatbot';
-import { Sparkles, ShieldCheck, RefreshCw, AlertTriangle, Hammer, Wrench } from 'lucide-react';
+import { Sparkles, ShieldCheck, RefreshCw, AlertTriangle, Hammer, Wrench, Mail } from 'lucide-react';
 
 export default function App() {
   const [currentView, setCurrentView] = useState('home');
@@ -58,7 +57,7 @@ export default function App() {
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300 font-sans leading-relaxed max-w-lg mx-auto">
-              We are currently blanking content to perform scheduled AI database upgrades, geospatial mapping telematics updates, and safety infrastructure maintenance across all 29 Indian States & UTs.
+              We are currently performing scheduled AI database upgrades, geospatial mapping telematics updates, and safety infrastructure maintenance across all 29 Indian States & UTs.
             </p>
           </div>
 
@@ -77,12 +76,25 @@ export default function App() {
               <span>Safety SOS: Active 24/7</span>
             </div>
           </div>
+
+          {/* Contact Admin Section */}
+          <div className="pt-6 border-t border-slate-800 space-y-3">
+            <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider block">
+              📬 Contact Platform Administrator
+            </span>
+            <a
+              href="mailto:shivanshyadav87087@gmail.com"
+              className="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-xl transition-all hover:scale-105 cursor-pointer"
+            >
+              <Mail className="w-4 h-4 text-slate-950" />
+              <span>Contact Admin: shivanshyadav87087@gmail.com</span>
+            </a>
+          </div>
         </motion.div>
 
       </main>
       
       <Footer />
-      <Chatbot />
     </div>
   );
 }
