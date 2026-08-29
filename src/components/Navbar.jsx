@@ -49,10 +49,10 @@ export default function Navbar({ currentView = 'home', onNavigate }) {
   return (
     <div className="fixed top-0 left-0 right-0 z-50">
       
-      {/* Top Maintenance Marquee Banner */}
-      <div className="bg-amber-500 text-slate-950 font-mono text-xs font-bold py-1.5 border-b border-amber-600 shadow-sm overflow-hidden flex items-center">
-        <marquee className="w-full tracking-wider" behavior="scroll" direction="left" scrollamount="6">
-          ⚠️ NOTICE: PLATFORM IS CURRENTLY UNDERGOING SCHEDULED AI DATABASE MAINTENANCE & TELEMATICS UPDATES. SOME FEATURES MAY EXPERIENCE TEMPORARY UPDATES. THANK YOU FOR YOUR PATIENCE! ⚠️ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ⚠️ NOTICE: PLATFORM IS CURRENTLY UNDERGOING SCHEDULED AI DATABASE MAINTENANCE & TELEMATICS UPDATES. SOME FEATURES MAY EXPERIENCE TEMPORARY UPDATES. THANK YOU FOR YOUR PATIENCE! ⚠️
+      {/* Top Bold Love Marquee Banner */}
+      <div className="bg-gradient-to-r from-rose-600 via-pink-500 to-rose-600 text-white font-black text-sm uppercase py-2 border-b border-rose-400/40 shadow-md overflow-hidden flex items-center">
+        <marquee className="w-full tracking-widest font-black" behavior="scroll" direction="left" scrollamount="7">
+          💖 RISHAV LOVES GUNGUN 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 AIZEN LOVES KASHVI 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 RISHAV LOVES GUNGUN 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 AIZEN LOVES KASHVI 💖
         </marquee>
       </div>
 
