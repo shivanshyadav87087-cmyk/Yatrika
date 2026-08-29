@@ -14,8 +14,8 @@ import Footer from './components/Footer';
 import MaintenanceView from './components/MaintenanceView';
 import { sampleHiddenGems } from './data/content';
 
-// MAINTENANCE MODE FLAG (Disabled = Normal Active Yatrika Platform)
-const MAINTENANCE_MODE = false;
+// MAINTENANCE MODE FLAG (Enabled = Shows MaintenanceView across all routes)
+const MAINTENANCE_MODE = true;
 
 const SECTION_TITLES = {
   home: 'Home',
