@@ -52,7 +52,7 @@ export default function Navbar({ currentView = 'home', onNavigate }) {
       {/* Top Bold Love Marquee Banner */}
       <div className="bg-gradient-to-r from-rose-600 via-pink-500 to-rose-600 text-white font-black text-sm uppercase py-2 border-b border-rose-400/40 shadow-md overflow-hidden flex items-center">
         <marquee className="w-full tracking-widest font-black" behavior="scroll" direction="left" scrollamount="7">
-          💖 RISHAV LOVES GUNGUN 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 AIZEN LOVES KASHVI 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 RISHAV LOVES GUNGUN 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 AIZEN LOVES KASHVI 💖
+          💖 CUTE COUPLE 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 RISHAV LOVES GUNGUN 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 AIZEN LOVES KASHVI 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 CUTE COUPLE 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 RISHAV LOVES GUNGUN 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 AIZEN LOVES KASHVI 💖
         </marquee>
       </div>
 

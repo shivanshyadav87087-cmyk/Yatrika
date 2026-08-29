@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Pause, Play, Heart, Sparkles, Volume2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, Heart, Sparkles } from 'lucide-react';
 
 const SLIDES = [
-  { id: 1, src: '/images/slides/slide_1.jpg', caption: 'Rishav ❤️ Gungun' },
-  { id: 2, src: '/images/slides/slide_2.jpg', caption: 'Aizen ❤️ Kashvi' },
-  { id: 3, src: '/images/slides/slide_3.jpg', caption: 'Forever & Always' },
-  { id: 4, src: '/images/slides/slide_4.jpg', caption: 'Rishav ❤️ Gungun' },
-  { id: 5, src: '/images/slides/slide_5.jpg', caption: 'Aizen ❤️ Kashvi' },
+  { id: 1, src: '/images/slides/slide_1.jpg', caption: 'Cute Couple ❤️ Rishav & Gungun' },
+  { id: 2, src: '/images/slides/slide_2.jpg', caption: 'Cute Couple ❤️ Aizen & Kashvi' },
+  { id: 3, src: '/images/slides/slide_3.jpg', caption: 'Cute Couple ❤️ Forever & Always' },
+  { id: 4, src: '/images/slides/slide_4.jpg', caption: 'Cute Couple ❤️ Rishav & Gungun' },
+  { id: 5, src: '/images/slides/slide_5.jpg', caption: 'Cute Couple ❤️ Aizen & Kashvi' },
 ];
 
 export default function LoveSlideshow() {
@@ -35,7 +35,7 @@ export default function LoveSlideshow() {
     <div className="relative min-h-[calc(100vh-80px)] w-full bg-slate-950 text-white flex flex-col items-center justify-center overflow-hidden select-none">
       
       {/* Background Ambient Radial Glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-rose-950/40 via-slate-950 to-black pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-rose-950/50 via-slate-950 to-black pointer-events-none" />
 
       {/* Floating Heart Particles Animation */}
       {[
@@ -58,10 +58,10 @@ export default function LoveSlideshow() {
         </motion.div>
       ))}
 
-      {/* Bold Top Marquee Ticker */}
+      {/* Bold Top Marquee Ticker with CUTE COUPLE */}
       <div className="w-full bg-gradient-to-r from-rose-600 via-pink-500 to-rose-600 text-white font-extrabold text-sm py-3 border-y border-rose-400/40 shadow-xl overflow-hidden font-sans uppercase tracking-widest flex items-center z-20">
         <marquee className="w-full tracking-widest font-black text-sm sm:text-base" behavior="scroll" direction="left" scrollamount="7">
-          💖 RISHAV LOVES GUNGUN 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 AIZEN LOVES KASHVI 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 RISHAV LOVES GUNGUN 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 AIZEN LOVES KASHVI 💖
+          💖 CUTE COUPLE 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 RISHAV LOVES GUNGUN 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 AIZEN LOVES KASHVI 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 CUTE COUPLE 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 RISHAV LOVES GUNGUN 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 AIZEN LOVES KASHVI 💖
         </marquee>
       </div>
 
@@ -148,20 +148,32 @@ export default function LoveSlideshow() {
 
         {/* Bottom Love Statements Display */}
         <div className="mt-8 text-center space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-serif font-black bg-gradient-to-r from-rose-400 via-pink-300 to-rose-500 bg-clip-text text-transparent uppercase tracking-wider drop-shadow-md">
-            RISHAV LOVES GUNGUN
+          <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-mono font-bold uppercase tracking-widest shadow-md">
+            <Sparkles className="w-4 h-4 text-rose-400 animate-spin" />
+            <span>Cute Couple Specials</span>
+          </div>
+
+          <h2 className="text-3xl sm:text-4xl font-serif font-black bg-gradient-to-r from-amber-300 via-rose-300 to-pink-300 bg-clip-text text-transparent uppercase tracking-wider drop-shadow-md">
+            CUTE COUPLE
           </h2>
-          <h2 className="text-2xl sm:text-3xl font-serif font-black bg-gradient-to-r from-pink-400 via-rose-300 to-pink-500 bg-clip-text text-transparent uppercase tracking-wider drop-shadow-md">
-            AIZEN LOVES KASHVI
-          </h2>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 pt-1">
+            <h3 className="text-xl sm:text-2xl font-serif font-black text-white uppercase tracking-wider drop-shadow-md">
+              RISHAV LOVES GUNGUN
+            </h3>
+            <span className="hidden sm:inline text-rose-500 font-bold">•</span>
+            <h3 className="text-xl sm:text-2xl font-serif font-black text-white uppercase tracking-wider drop-shadow-md">
+              AIZEN LOVES KASHVI
+            </h3>
+          </div>
         </div>
 
       </div>
 
-      {/* Bold Bottom Marquee Ticker */}
+      {/* Bold Bottom Marquee Ticker with CUTE COUPLE */}
       <div className="w-full bg-gradient-to-r from-rose-600 via-pink-500 to-rose-600 text-white font-extrabold text-sm py-3 border-t border-rose-400/40 shadow-xl overflow-hidden font-sans uppercase tracking-widest flex items-center z-20">
         <marquee className="w-full tracking-widest font-black text-sm sm:text-base" behavior="scroll" direction="right" scrollamount="7">
-          💖 AIZEN LOVES KASHVI 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 RISHAV LOVES GUNGUN 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 AIZEN LOVES KASHVI 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 RISHAV LOVES GUNGUN 💖
+          💖 CUTE COUPLE 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 RISHAV LOVES GUNGUN 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 AIZEN LOVES KASHVI 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 CUTE COUPLE 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 RISHAV LOVES GUNGUN 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 AIZEN LOVES KASHVI 💖
         </marquee>
       </div>
 
