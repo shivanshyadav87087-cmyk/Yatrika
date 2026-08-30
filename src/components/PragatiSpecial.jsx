@@ -14,7 +14,7 @@ export default function PragatiSpecial() {
   };
 
   return (
-    <div className="relative min-h-[calc(100vh-80px)] w-full bg-slate-950 text-white flex flex-col items-center justify-between overflow-hidden select-none font-sans selection:bg-pink-500 selection:text-white">
+    <div className="relative min-h-screen w-full bg-slate-950 text-white flex flex-col items-center justify-between overflow-hidden select-none font-sans selection:bg-pink-500 selection:text-white">
       
       {/* Ambient Radial Background Glows */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-pink-950/40 via-slate-950 to-black pointer-events-none" />
