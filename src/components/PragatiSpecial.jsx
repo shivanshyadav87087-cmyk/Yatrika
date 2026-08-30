@@ -2,6 +2,34 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Sparkles, Star, Quote, Music, Sun, ShieldCheck, Volume2, VolumeX, Play } from 'lucide-react';
 
+// Realistic Organic Rose Petal SVG Icon
+const RosePetalSVG = ({ fill = "#f43f5e", style }) => (
+  <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style={style}>
+    <path
+      d="M16 2C9.5 2 4 7.5 4 14.5C4 21.5 10.5 28.5 16 30C21.5 28.5 28 21.5 28 14.5C28 7.5 22.5 2 16 2Z"
+      fill={fill}
+      fillOpacity="0.88"
+    />
+    <path
+      d="M16 2C12.5 8.5 11 15.5 16 30"
+      stroke="#ffffff"
+      strokeWidth="1"
+      strokeOpacity="0.45"
+    />
+  </svg>
+);
+
+// Generate 20 distinct falling rose petals across the screen
+const PETALS = Array.from({ length: 20 }).map((_, i) => ({
+  id: i,
+  left: `${(i * 5 + (i * 7) % 7) % 94}%`,
+  duration: 6 + (i % 5) * 1.4,
+  delay: (i % 7) * 0.7,
+  size: 20 + (i % 4) * 6,
+  color: i % 4 === 0 ? '#f43f5e' : i % 4 === 1 ? '#e11d48' : i % 4 === 2 ? '#fb7185' : '#fda4af',
+  sway: (i % 2 === 0 ? 1 : -1) * (25 + (i % 4) * 10)
+}));
+
 export default function PragatiSpecial() {
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(1);
@@ -17,6 +45,38 @@ export default function PragatiSpecial() {
   return (
     <div className="relative min-h-screen w-full bg-slate-950 text-white flex flex-col items-center justify-between overflow-hidden select-none font-sans selection:bg-pink-500 selection:text-white">
       
+      {/* Falling Rose Petals Animation Layer */}
+      {PETALS.map((petal) => (
+        <motion.div
+          key={petal.id}
+          initial={{ y: -60, x: 0, rotate: 0, opacity: 0 }}
+          animate={{
+            y: ['-5vh', '108vh'],
+            x: [0, petal.sway, -petal.sway, 0],
+            rotate: [0, 180, 360],
+            rotateY: [0, 180, 360],
+            opacity: [0, 0.95, 0.95, 0]
+          }}
+          transition={{
+            duration: petal.duration,
+            repeat: Infinity,
+            delay: petal.delay,
+            ease: "easeInOut"
+          }}
+          style={{ 
+            left: petal.left, 
+            position: 'fixed', 
+            top: 0, 
+            zIndex: 15,
+            width: `${petal.size}px`,
+            height: `${petal.size}px`
+          }}
+          className="pointer-events-none drop-shadow-[0_0_10px_rgba(244,63,94,0.65)]"
+        >
+          <RosePetalSVG fill={petal.color} style={{ width: '100%', height: '100%' }} />
+        </motion.div>
+      ))}
+
       {/* Background YouTube Short Audio Stream (Hidden Player) */}
       {isPlayingMusic && (
         <iframe
@@ -74,7 +134,7 @@ export default function PragatiSpecial() {
         className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-br from-pink-500/20 via-rose-500/15 to-transparent rounded-full blur-3xl pointer-events-none" 
       />
 
-      {/* Floating Animated Particles */}
+      {/* Floating Animated Sparkle Particles */}
       {[
         { top: '10%', left: '12%', delay: 0 },
         { top: '20%', left: '84%', delay: 1 },
@@ -98,7 +158,7 @@ export default function PragatiSpecial() {
       {/* Bold Top Marquee Banner */}
       <div className="w-full bg-gradient-to-r from-pink-600 via-rose-500 to-pink-600 text-white font-extrabold text-xs sm:text-sm py-2.5 border-y border-pink-400/40 shadow-xl overflow-hidden font-sans uppercase tracking-widest flex items-center z-20">
         <marquee className="w-full tracking-widest font-black text-xs sm:text-sm" behavior="scroll" direction="left" scrollamount="7">
-          🎵 PLAYING SPECIAL DEDICATED MUSIC 🎵 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌟 BEST FRIENDS FOREVER 🌟 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌸 SPECIAL DEDICATION FOR PRAGATI 🌸 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 A TREASURED FRIENDSHIP THAT SHINES FOREVER 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🎵 PLAYING SPECIAL DEDICATED MUSIC 🎵
+          🌹 FALLING ROSE PETALS & MUSIC 🌹 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌟 BEST FRIENDS FOREVER 🌟 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌸 SPECIAL DEDICATION FOR PRAGATI 🌸 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 A TREASURED FRIENDSHIP THAT SHINES FOREVER 💖
         </marquee>
       </div>
 
