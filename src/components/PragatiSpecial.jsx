@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Heart, Sparkles, Star, Quote, Music, Sun, ShieldCheck } from 'lucide-react';
+import { Heart, Sparkles, Star, Quote, Music, Sun, ShieldCheck, Volume2, VolumeX, Play } from 'lucide-react';
 
 export default function PragatiSpecial() {
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(1);
+  const [isPlayingMusic, setIsPlayingMusic] = useState(true);
 
   const handleLike = () => {
     if (!isLiked) {
@@ -16,6 +17,54 @@ export default function PragatiSpecial() {
   return (
     <div className="relative min-h-screen w-full bg-slate-950 text-white flex flex-col items-center justify-between overflow-hidden select-none font-sans selection:bg-pink-500 selection:text-white">
       
+      {/* Background YouTube Short Audio Stream (Hidden Player) */}
+      {isPlayingMusic && (
+        <iframe
+          className="hidden"
+          src="https://www.youtube.com/embed/8dTJ0BkKDzI?autoplay=1&loop=1&playlist=8dTJ0BkKDzI&enablejsapi=1"
+          title="YouTube Short Music Player"
+          allow="autoplay"
+        />
+      )}
+
+      {/* Floating Interactive Music Player Bar (Bottom-Right) */}
+      <div className="fixed bottom-6 right-6 z-50">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="bg-slate-900/95 backdrop-blur-2xl border-2 border-pink-500/60 p-3 rounded-2xl shadow-2xl flex items-center gap-3 text-white font-sans text-xs border-pink-500/50 drop-shadow-[0_0_20px_rgba(236,72,153,0.35)]"
+        >
+          <button
+            onClick={() => setIsPlayingMusic(!isPlayingMusic)}
+            className="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 via-rose-500 to-amber-500 flex items-center justify-center text-white shadow-lg cursor-pointer shrink-0 hover:scale-105 transition-transform"
+          >
+            {isPlayingMusic ? (
+              <Volume2 className="w-5 h-5 text-white animate-pulse" />
+            ) : (
+              <VolumeX className="w-5 h-5 text-slate-300" />
+            )}
+          </button>
+          
+          <div className="flex flex-col pr-1">
+            <div className="flex items-center gap-1.5 font-bold text-pink-300">
+              <Music className="w-3.5 h-3.5 text-pink-400" />
+              <span>Special Dedicated Track</span>
+              {isPlayingMusic && (
+                <span className="flex items-center gap-0.5 ml-1">
+                  <span className="w-1 h-3 bg-pink-400 animate-pulse" />
+                  <span className="w-1 h-4 bg-rose-400 animate-pulse" style={{ animationDelay: '0.15s' }} />
+                  <span className="w-1 h-2 bg-amber-400 animate-pulse" style={{ animationDelay: '0.3s' }} />
+                </span>
+              )}
+            </div>
+            <span className="text-[10px] text-slate-400 font-mono">
+              {isPlayingMusic ? 'Playing Audio from Shorts (8dTJ0BkKDzI)' : 'Audio Muted - Tap to Play'}
+            </span>
+          </div>
+        </motion.div>
+      </div>
+
       {/* Ambient Radial Background Glows */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-pink-950/40 via-slate-950 to-black pointer-events-none" />
       
@@ -49,7 +98,7 @@ export default function PragatiSpecial() {
       {/* Bold Top Marquee Banner */}
       <div className="w-full bg-gradient-to-r from-pink-600 via-rose-500 to-pink-600 text-white font-extrabold text-xs sm:text-sm py-2.5 border-y border-pink-400/40 shadow-xl overflow-hidden font-sans uppercase tracking-widest flex items-center z-20">
         <marquee className="w-full tracking-widest font-black text-xs sm:text-sm" behavior="scroll" direction="left" scrollamount="7">
-          🌟 BEST FRIENDS FOREVER 🌟 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌸 SPECIAL DEDICATION FOR PRAGATI 🌸 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 A TREASURED FRIENDSHIP THAT SHINES FOREVER 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌟 BEST FRIENDS FOREVER 🌟 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌸 SPECIAL DEDICATION FOR PRAGATI 🌸
+          🎵 PLAYING SPECIAL DEDICATED MUSIC 🎵 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌟 BEST FRIENDS FOREVER 🌟 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌸 SPECIAL DEDICATION FOR PRAGATI 🌸 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 A TREASURED FRIENDSHIP THAT SHINES FOREVER 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🎵 PLAYING SPECIAL DEDICATED MUSIC 🎵
         </marquee>
       </div>
 
