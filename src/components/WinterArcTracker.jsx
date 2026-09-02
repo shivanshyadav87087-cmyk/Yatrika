@@ -22,13 +22,19 @@ import {
   Lock,
   Check,
   Star,
-  PartyPopper,
-  ShieldAlert,
-  ThumbsUp
+  ThumbsUp,
+  ChevronDown
 } from 'lucide-react';
 
 const WINTER_ARC_START = '2026-09-01';
 const WINTER_ARC_END = '2026-12-31';
+
+const MONTHS = [
+  { name: 'September 2026', monthIndex: 8, year: 2026, days: 30 },
+  { name: 'October 2026', monthIndex: 9, year: 2026, days: 31 },
+  { name: 'November 2026', monthIndex: 10, year: 2026, days: 30 },
+  { name: 'December 2026', monthIndex: 11, year: 2026, days: 31 }
+];
 
 const TASKS = [
   {
@@ -84,7 +90,7 @@ export default function WinterArcTracker() {
 
   const todayStr = useMemo(() => formatDateStr(new Date()), []);
   
-  // Selected Date state
+  // Selected Date state (Cannot exceed todayStr!)
   const [selectedDate, setSelectedDate] = useState(() => {
     if (todayStr >= WINTER_ARC_START && todayStr <= WINTER_ARC_END) {
       return todayStr;
@@ -92,29 +98,34 @@ export default function WinterArcTracker() {
     return WINTER_ARC_START;
   });
 
+  // Selected Month index for Monthly Calendar View (0 to 3)
+  const [selectedMonthIdx, setSelectedMonthIdx] = useState(() => {
+    const currentMonthNum = new Date().getMonth(); // 8=Sep, 9=Oct, 10=Nov, 11=Dec
+    const foundIdx = MONTHS.findIndex(m => m.monthIndex === currentMonthNum);
+    return foundIdx !== -1 ? foundIdx : 0;
+  });
+
   // Saved Data State: { '2026-09-01': { water: true, junk_food: true, ... } }
   const [logs, setLogs] = useState(() => {
     try {
-      const saved = localStorage.getItem('winter_arc_logs_v3');
+      const saved = localStorage.getItem('winter_arc_logs_v4');
       return saved ? JSON.parse(saved) : {};
     } catch {
       return {};
     }
   });
 
-  const [activeTab, setActiveTab] = useState('daily'); // 'daily' | 'chart' | 'calendar' | 'stats'
+  const [activeTab, setActiveTab] = useState('daily'); // 'daily' | 'month' | 'chart' | 'stats'
   const [showCelebration, setShowCelebration] = useState(false);
   const [lockedToast, setLockedToast] = useState(false);
 
   // Is Selected Date equal to Today?
   const isTodaySelected = selectedDate === todayStr;
-  const isPastDate = selectedDate < todayStr;
-  const isFutureDate = selectedDate > todayStr;
 
   // Persist logs to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem('winter_arc_logs_v3', JSON.stringify(logs));
+      localStorage.setItem('winter_arc_logs_v4', JSON.stringify(logs));
     } catch (e) {
       console.error('Failed to save logs to localStorage', e);
     }
@@ -123,7 +134,7 @@ export default function WinterArcTracker() {
   // Total Winter Arc days (Sep 1 to Dec 31, 2026 = 122 days)
   const totalSeasonDays = 122;
 
-  // Calculate days elapsed from Sep 1, 2026
+  // Days elapsed from Sep 1, 2026
   const daysElapsed = useMemo(() => {
     const [sy, sm, sd] = WINTER_ARC_START.split('-').map(Number);
     const start = new Date(sy, sm - 1, sd);
@@ -142,13 +153,14 @@ export default function WinterArcTracker() {
 
   const dailyProgressPercent = Math.round((completedCountForDay / TASKS.length) * 100);
 
-  // Date Navigation (Prev / Next)
+  // Date Navigation (Prev / Next) - CANNOT NAVIGATE PAST TODAY!
   const changeDateByDays = (offset) => {
     const [y, m, d] = selectedDate.split('-').map(Number);
     const dateObj = new Date(y, m - 1, d + offset);
     const newDateStr = formatDateStr(dateObj);
     
-    if (newDateStr >= WINTER_ARC_START && newDateStr <= WINTER_ARC_END) {
+    // Strict rule: Cannot go before Sep 1 or AFTER TODAY!
+    if (newDateStr >= WINTER_ARC_START && newDateStr <= todayStr) {
       setSelectedDate(newDateStr);
     }
   };
@@ -227,7 +239,7 @@ export default function WinterArcTracker() {
     };
   }, [logs, todayStr]);
 
-  // Generate 14-day trend graph data centered around selectedDate
+  // Generate 14-day trend graph data up to todayStr
   const trendGraphData = useMemo(() => {
     const [y, m, d] = selectedDate.split('-').map(Number);
     const result = [];
@@ -235,7 +247,7 @@ export default function WinterArcTracker() {
     for (let offset = -7; offset <= 6; offset++) {
       const dateObj = new Date(y, m - 1, d + offset);
       const dateKey = formatDateStr(dateObj);
-      if (dateKey >= WINTER_ARC_START && dateKey <= WINTER_ARC_END) {
+      if (dateKey >= WINTER_ARC_START && dateKey <= todayStr) {
         const dayLog = logs[dateKey] || {};
         const count = TASKS.reduce((acc, t) => (dayLog[t.id] ? acc + 1 : acc), 0);
         const percent = Math.round((count / TASKS.length) * 100);
@@ -252,6 +264,39 @@ export default function WinterArcTracker() {
     }
     return result;
   }, [selectedDate, logs, todayStr]);
+
+  // Generate days matrix for the active selected month
+  const currentMonthData = useMemo(() => {
+    const m = MONTHS[selectedMonthIdx];
+    const days = [];
+    const firstDayObj = new Date(m.year, m.monthIndex, 1);
+    const startingDayOfWeek = firstDayObj.getDay(); // 0=Sun, 1=Mon...
+
+    for (let dayNum = 1; dayNum <= m.days; dayNum++) {
+      const dateObj = new Date(m.year, m.monthIndex, dayNum);
+      const dateKey = formatDateStr(dateObj);
+      const dayLog = logs[dateKey] || {};
+      const count = TASKS.reduce((acc, t) => (dayLog[t.id] ? acc + 1 : acc), 0);
+      const isPerfect = count === TASKS.length;
+      const isFuture = dateKey > todayStr;
+      const isToday = dateKey === todayStr;
+
+      days.push({
+        dayNum,
+        dateKey,
+        count,
+        isPerfect,
+        isFuture,
+        isToday
+      });
+    }
+
+    return {
+      monthName: m.name,
+      startingDayOfWeek,
+      days
+    };
+  }, [selectedMonthIdx, logs, todayStr]);
 
   // Compute graph appreciation metrics
   const graphAppreciation = useMemo(() => {
@@ -307,7 +352,7 @@ export default function WinterArcTracker() {
             className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border-2 border-amber-500/80 px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-amber-300 font-mono text-xs"
           >
             <Lock className="w-5 h-5 text-amber-400 shrink-0 animate-pulse" />
-            <span>🔒 Locked! You can only check off tasks on <strong>TODAY's date ({todayStr})</strong>!</span>
+            <span>🔒 Future/Past Locked! Tasks can ONLY be checked off on <strong>TODAY's date ({todayStr})</strong>!</span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -345,7 +390,7 @@ export default function WinterArcTracker() {
               </div>
 
               <p className="text-xs text-slate-300 font-mono bg-slate-950 p-3 rounded-xl border border-slate-800">
-                You checked off all 5 core tasks for Today ({todayStr})! Your streak has been extended!
+                You checked off all 5 core tasks for Today ({todayStr})! Tomorrow will unlock automatically when the new day arrives!
               </p>
 
               <button
@@ -451,6 +496,18 @@ export default function WinterArcTracker() {
             </button>
 
             <button
+              onClick={() => setActiveTab('month')}
+              className={`px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                activeTab === 'month' 
+                  ? 'bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25' 
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+              }`}
+            >
+              <CalendarIcon className="w-4 h-4" />
+              <span>Month Calendar Grid</span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('chart')}
               className={`px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-2 cursor-pointer ${
                 activeTab === 'chart' 
@@ -460,18 +517,6 @@ export default function WinterArcTracker() {
             >
               <BarChart3 className="w-4 h-4" />
               <span>Performance Graph</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('calendar')}
-              className={`px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                activeTab === 'calendar' 
-                  ? 'bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25' 
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <CalendarIcon className="w-4 h-4" />
-              <span>122-Day Matrix</span>
             </button>
 
             <button
@@ -509,7 +554,7 @@ export default function WinterArcTracker() {
             animate={{ opacity: 1, y: 0 }}
             className="space-y-6"
           >
-            {/* Interactive Date Navigation Bar */}
+            {/* Interactive Date Navigation Bar (DISABLED FOR FUTURE DATES!) */}
             <div className="flex items-center justify-between bg-slate-900 p-4 rounded-2xl border-2 border-slate-800 shadow-xl">
               <button
                 onClick={() => changeDateByDays(-1)}
@@ -535,27 +580,23 @@ export default function WinterArcTracker() {
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     📍 TODAY (CHECKLIST EDITABLE)
                   </span>
-                ) : isPastDate ? (
+                ) : (
                   <span className="text-xs font-mono text-amber-400 font-bold inline-flex items-center gap-1 mt-0.5">
                     <Lock className="w-3.5 h-3.5" />
                     🔒 PAST LOG (READ-ONLY)
-                  </span>
-                ) : (
-                  <span className="text-xs font-mono text-cyan-400 font-bold inline-flex items-center gap-1 mt-0.5">
-                    <Lock className="w-3.5 h-3.5" />
-                    🔒 FUTURE DATE (LOCKED)
                   </span>
                 )}
               </div>
 
               <button
                 onClick={() => changeDateByDays(1)}
-                disabled={selectedDate >= WINTER_ARC_END}
-                className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1 text-xs font-mono font-bold ${
-                  selectedDate >= WINTER_ARC_END 
-                    ? 'opacity-40 cursor-not-allowed bg-slate-950 text-slate-600' 
-                    : 'bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700'
+                disabled={selectedDate >= todayStr}
+                className={`p-2.5 rounded-xl transition-all flex items-center gap-1 text-xs font-mono font-bold ${
+                  selectedDate >= todayStr 
+                    ? 'opacity-30 cursor-not-allowed bg-slate-950 text-slate-600 border border-slate-900' 
+                    : 'bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 cursor-pointer'
                 }`}
+                title={selectedDate >= todayStr ? 'Tomorrow will unlock automatically when tomorrow arrives!' : 'Next Day'}
               >
                 <span className="hidden sm:inline">Next Day</span>
                 <ChevronRight className="w-5 h-5" />
@@ -566,9 +607,9 @@ export default function WinterArcTracker() {
             {!isTodaySelected && (
               <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between text-xs font-mono text-amber-300">
                 <div className="flex items-center gap-2">
-                  <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0" />
+                  <Lock className="w-5 h-5 text-amber-400 shrink-0" />
                   <span>
-                    <strong>Strict Discipline Rule:</strong> Tasks can only be checked off on <strong>TODAY ({todayStr})</strong>. Viewing historical or future logs is read-only.
+                    <strong>Strict Discipline Rule:</strong> Future dates do not exist yet! Tasks can ONLY be checked off on <strong>TODAY ({todayStr})</strong>.
                   </span>
                 </div>
                 <button
@@ -692,7 +733,141 @@ export default function WinterArcTracker() {
           </motion.div>
         )}
 
-        {/* TAB 2: PERFORMANCE TREND GRAPH & APPRECIATION SYSTEM */}
+        {/* TAB 2: SINGLE MONTH CALENDAR GRID WITH CHECKMARKS (✓) */}
+        {activeTab === 'month' && (
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-slate-900/90 p-6 sm:p-8 rounded-3xl border-2 border-slate-800 space-y-6 shadow-2xl"
+          >
+            {/* Month Header & Selector Buttons */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+              <div>
+                <h3 className="font-serif font-black text-2xl text-white">Monthly Habit Grid</h3>
+                <p className="text-xs text-slate-400 font-mono mt-0.5">
+                  Visual 100% Completion Checkmark Matrix for {currentMonthData.monthName}
+                </p>
+              </div>
+
+              {/* Month Switcher */}
+              <div className="flex items-center gap-1.5 bg-slate-950 p-1 rounded-2xl border border-slate-800 font-mono text-xs overflow-x-auto">
+                {MONTHS.map((m, idx) => (
+                  <button
+                    key={m.name}
+                    onClick={() => setSelectedMonthIdx(idx)}
+                    className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer whitespace-nowrap ${
+                      selectedMonthIdx === idx 
+                        ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20' 
+                        : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                    }`}
+                  >
+                    {m.name.split(' ')[0]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Calendar Day-of-Week Headers */}
+            <div className="grid grid-cols-7 gap-2 text-center font-mono text-xs font-bold text-slate-400">
+              <span>SUN</span>
+              <span>MON</span>
+              <span>TUE</span>
+              <span>WED</span>
+              <span>THU</span>
+              <span>FRI</span>
+              <span>SAT</span>
+            </div>
+
+            {/* Calendar Grid Cells */}
+            <div className="grid grid-cols-7 gap-2">
+              {/* Empty leading padding slots for calendar alignment */}
+              {Array.from({ length: currentMonthData.startingDayOfWeek }).map((_, i) => (
+                <div key={`empty-${i}`} className="h-16 sm:h-20 rounded-2xl bg-slate-950/40 border border-slate-900" />
+              ))}
+
+              {/* Month Day Cells */}
+              {currentMonthData.days.map((dayItem) => {
+                const isSelected = dayItem.dateKey === selectedDate;
+
+                return (
+                  <button
+                    key={dayItem.dateKey}
+                    onClick={() => {
+                      if (!dayItem.isFuture) {
+                        setSelectedDate(dayItem.dateKey);
+                        setActiveTab('daily');
+                      }
+                    }}
+                    disabled={dayItem.isFuture}
+                    title={`${dayItem.dateKey}: ${dayItem.count}/5 Completed`}
+                    className={`h-16 sm:h-20 rounded-2xl p-1.5 sm:p-2 flex flex-col items-center justify-between transition-all border font-mono text-xs ${
+                      dayItem.isFuture
+                        ? 'bg-slate-950/40 text-slate-700 border-slate-900 cursor-not-allowed opacity-50'
+                        : isSelected
+                          ? 'ring-2 ring-white scale-105 z-10 bg-slate-900'
+                          : dayItem.isPerfect
+                            ? 'bg-emerald-950/40 border-emerald-500/80 text-emerald-300 shadow-md shadow-emerald-500/10 cursor-pointer hover:scale-105'
+                            : dayItem.count > 0
+                              ? 'bg-slate-900 border-cyan-500/40 text-cyan-300 cursor-pointer hover:scale-105'
+                              : 'bg-slate-950 border-slate-800 text-slate-500 cursor-pointer hover:scale-105'
+                    }`}
+                  >
+                    {/* Top Row: Day Number & Today Badge */}
+                    <div className="w-full flex items-center justify-between">
+                      <span className={`font-bold text-xs ${dayItem.isToday ? 'text-cyan-400 font-black' : ''}`}>
+                        {dayItem.dayNum}
+                      </span>
+                      {dayItem.isToday && (
+                        <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+                      )}
+                    </div>
+
+                    {/* Center: GREEN TICK ICON FOR 100% COMPLETE */}
+                    {dayItem.isFuture ? (
+                      <Lock className="w-4 h-4 text-slate-700" />
+                    ) : dayItem.isPerfect ? (
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/40 animate-pulse">
+                        <Check className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />
+                      </div>
+                    ) : dayItem.count > 0 ? (
+                      <span className="text-xs font-bold text-cyan-400">{dayItem.count}/5</span>
+                    ) : (
+                      <span className="text-[10px] text-slate-600">-</span>
+                    )}
+
+                    {/* Bottom Indicator Label */}
+                    <span className="text-[9px] text-slate-500 font-sans truncate">
+                      {dayItem.isPerfect ? 'COMPLETE ✓' : dayItem.isFuture ? 'LOCKED' : `${dayItem.count}/5`}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Calendar Legend */}
+            <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between text-xs font-mono gap-3">
+              <div className="flex items-center gap-4">
+                <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
+                  <span className="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center font-bold text-[10px]">✓</span> 
+                  100% Complete
+                </span>
+                <span className="flex items-center gap-1.5 text-cyan-400">
+                  <span className="w-3 h-3 rounded-sm bg-slate-800 border border-cyan-500/40 block" /> 
+                  Partial (1-4)
+                </span>
+                <span className="flex items-center gap-1.5 text-slate-500">
+                  <Lock className="w-3.5 h-3.5" /> Future Date
+                </span>
+              </div>
+
+              <span className="text-cyan-400 font-bold">
+                Selected: {selectedDate}
+              </span>
+            </div>
+          </motion.div>
+        )}
+
+        {/* TAB 3: PERFORMANCE TREND GRAPH & APPRECIATION SYSTEM */}
         {activeTab === 'chart' && (
           <motion.div 
             initial={{ opacity: 0, y: 10 }}
@@ -707,7 +882,7 @@ export default function WinterArcTracker() {
                     <span>Consistency & Performance Graph</span>
                   </h3>
                   <p className="text-xs text-slate-400 font-mono mt-1">
-                    14-Day Rolling Completion Trend centered on {selectedDate}
+                    14-Day Rolling Completion Trend up to {selectedDate}
                   </p>
                 </div>
 
@@ -806,66 +981,6 @@ export default function WinterArcTracker() {
               </motion.div>
             )}
 
-          </motion.div>
-        )}
-
-        {/* TAB 3: SEASON MATRIX / CALENDAR */}
-        {activeTab === 'calendar' && (
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-slate-900/90 p-6 rounded-3xl border-2 border-slate-800 space-y-6 shadow-2xl"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-              <div>
-                <h3 className="font-serif font-black text-xl text-white">Winter Arc 122-Day Grid</h3>
-                <p className="text-xs text-slate-400 font-mono">Sep 1 to Dec 31, 2026 • Full Season Consistency Matrix</p>
-              </div>
-              <div className="flex items-center gap-4 text-xs font-mono">
-                <span className="flex items-center gap-1.5 text-cyan-400 font-bold">
-                  <span className="w-3 h-3 rounded-sm bg-cyan-400 block" /> 100% Perfect
-                </span>
-                <span className="flex items-center gap-1.5 text-slate-400">
-                  <span className="w-3 h-3 rounded-sm bg-slate-800 block" /> Partial / Missed
-                </span>
-              </div>
-            </div>
-
-            {/* Matrix Grid */}
-            <div className="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-2 max-h-[420px] overflow-y-auto pr-2">
-              {stats.dateList.map((dateKey, index) => {
-                const dayLog = logs[dateKey] || {};
-                const cCount = TASKS.reduce((acc, t) => (dayLog[t.id] ? acc + 1 : acc), 0);
-                const isPerfect = cCount === TASKS.length;
-                const isSelected = dateKey === selectedDate;
-                const isToday = dateKey === todayStr;
-
-                return (
-                  <button
-                    key={dateKey}
-                    onClick={() => {
-                      setSelectedDate(dateKey);
-                      setActiveTab('daily');
-                    }}
-                    title={`Day ${index + 1}: ${dateKey} (${cCount}/5 Completed)`}
-                    className={`h-12 rounded-xl p-1 font-mono text-[10px] flex flex-col items-center justify-center transition-all cursor-pointer border ${
-                      isSelected ? 'ring-2 ring-white scale-105 z-10' : ''
-                    } ${
-                      isToday ? 'border-emerald-400 stroke-2 font-bold' : ''
-                    } ${
-                      isPerfect 
-                        ? 'bg-cyan-500 text-slate-950 border-cyan-400 font-bold shadow-md shadow-cyan-500/20' 
-                        : cCount > 0 
-                          ? 'bg-slate-800 text-cyan-300 border-slate-700' 
-                          : 'bg-slate-950 text-slate-600 border-slate-800'
-                    }`}
-                  >
-                    <span>D{index + 1}</span>
-                    <span className="text-[9px] opacity-80">{cCount}/5</span>
-                  </button>
-                );
-              })}
-            </div>
           </motion.div>
         )}
 
