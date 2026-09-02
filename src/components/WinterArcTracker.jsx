@@ -28,7 +28,8 @@ import {
   Bell,
   BellRing,
   Mail,
-  Clock
+  Clock,
+  Send
 } from 'lucide-react';
 
 const WINTER_ARC_START = '2026-09-01';
@@ -168,6 +169,7 @@ export default function WinterArcTracker() {
   const [showCelebration, setShowCelebration] = useState(false);
   const [lockedToast, setLockedToast] = useState(false);
   const [notificationToast, setNotificationToast] = useState(false);
+  const [sendingEmail, setSendingEmail] = useState(false);
 
   // Is Selected Date equal to Today?
   const isTodaySelected = selectedDate === todayStr;
@@ -190,6 +192,32 @@ export default function WinterArcTracker() {
     }
   }, [remindersActive]);
 
+  // Instant Email Dispatcher using FormSubmit API
+  const sendInstantEmail = async () => {
+    setSendingEmail(true);
+    try {
+      await fetch('https://formsubmit.co/ajax/shivanshyadav87087@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          name: 'Winter Arc Discipline Engine',
+          email: 'shivanshyadav87087@gmail.com',
+          _subject: '❄️ Winter Arc Discipline Alert (Instant Test Notification)',
+          message: '🚨 WINTER ARC DISCIPLINE ALERT!\n\nTime to check off your 7 daily core tasks:\n1. Drink 3-4 Litres of Water\n2. Strict No Junk Food\n3. Study DSA (Data Structures)\n4. Solve 3-4 DSA Questions\n5. 7-8 Hours of Quality Sleep\n6. No Fap (Retention & Mind Control)\n7. Strict No Porn (Mental Clarity)\n\nOpen your tracker now: https://yatrika-nine.vercel.app'
+        })
+      });
+      setNotificationToast(true);
+      setTimeout(() => setNotificationToast(false), 6000);
+    } catch (err) {
+      console.error('Failed to dispatch test email', err);
+    } finally {
+      setSendingEmail(false);
+    }
+  };
+
   // Check 3 specific times daily: 8:00 AM (Morning), 2:00 PM (Afternoon), 9:00 PM (Night)
   useEffect(() => {
     if (!remindersActive) return;
@@ -207,8 +235,7 @@ export default function WinterArcTracker() {
             icon: '/favicon.ico'
           });
         }
-        setNotificationToast(true);
-        setTimeout(() => setNotificationToast(false), 5000);
+        sendInstantEmail();
       }
     };
 
@@ -451,7 +478,7 @@ export default function WinterArcTracker() {
             className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border-2 border-cyan-400 px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-cyan-200 font-mono text-xs"
           >
             <BellRing className="w-5 h-5 text-cyan-400 shrink-0 animate-bounce" />
-            <span>🔔 <strong>3x Daily Reminders Active!</strong> (8 AM, 2 PM, 9 PM) for <u>shivanshyadav87087@gmail.com</u></span>
+            <span>📧 <strong>Email Notification Dispatched!</strong> Sent to <u>shivanshyadav87087@gmail.com</u> (Check Inbox / Spam & Click "Activate Form" if needed!)</span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -553,6 +580,16 @@ export default function WinterArcTracker() {
                   <Clock className={`w-3.5 h-3.5 ${remindersActive ? 'text-emerald-400 animate-spin' : 'text-slate-500'}`} style={{ animationDuration: '10s' }} />
                   <span>{remindersActive ? '🔔 3x Daily Reminders (8 AM, 2 PM, 9 PM)' : '🔕 Reminders Off'}</span>
                 </button>
+
+                {/* Send Test Email Now Button */}
+                <button
+                  onClick={sendInstantEmail}
+                  disabled={sendingEmail}
+                  className="px-3.5 py-1.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs font-mono flex items-center gap-1.5 shadow-md shadow-cyan-500/30 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{sendingEmail ? 'Sending Email...' : '✉️ Send Test Email Now'}</span>
+                </button>
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black font-serif tracking-tight text-white flex items-center gap-3">
@@ -564,7 +601,7 @@ export default function WinterArcTracker() {
 
               <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
                 <Mail className="w-3.5 h-3.5 text-cyan-400" />
-                <span>3x Daily Reminders (8 AM, 2 PM, 9 PM) Target: <u>shivanshyadav87087@gmail.com</u></span>
+                <span>3x Daily Email Reminders Target: <u>shivanshyadav87087@gmail.com</u></span>
               </div>
             </div>
 
