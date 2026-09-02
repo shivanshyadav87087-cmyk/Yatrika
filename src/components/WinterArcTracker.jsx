@@ -24,7 +24,11 @@ import {
   Star,
   ThumbsUp,
   ShieldCheck,
-  EyeOff
+  EyeOff,
+  Bell,
+  BellRing,
+  Mail,
+  Clock
 } from 'lucide-react';
 
 const WINTER_ARC_START = '2026-09-01';
@@ -123,7 +127,6 @@ export default function WinterArcTracker() {
   });
 
   // Saved Data State: { '2026-09-01': { water: true, junk_food: true, ... } }
-  // September 1 is pre-populated as 100% completed!
   const [logs, setLogs] = useState(() => {
     const sep1Completed = {
       water: true,
@@ -152,9 +155,19 @@ export default function WinterArcTracker() {
     }
   });
 
+  // 3-Times-Daily Reminder Toggle State (8:00 AM, 2:00 PM, 9:00 PM)
+  const [remindersActive, setRemindersActive] = useState(() => {
+    try {
+      return localStorage.getItem('winter_arc_3x_reminders') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+
   const [activeTab, setActiveTab] = useState('daily'); // 'daily' | 'month' | 'chart' | 'stats'
   const [showCelebration, setShowCelebration] = useState(false);
   const [lockedToast, setLockedToast] = useState(false);
+  const [notificationToast, setNotificationToast] = useState(false);
 
   // Is Selected Date equal to Today?
   const isTodaySelected = selectedDate === todayStr;
@@ -167,6 +180,55 @@ export default function WinterArcTracker() {
       console.error('Failed to save logs to localStorage', e);
     }
   }, [logs]);
+
+  // Persist Reminders toggle
+  useEffect(() => {
+    try {
+      localStorage.setItem('winter_arc_3x_reminders', String(remindersActive));
+    } catch (e) {
+      console.error('Failed to save reminders state', e);
+    }
+  }, [remindersActive]);
+
+  // Check 3 specific times daily: 8:00 AM (Morning), 2:00 PM (Afternoon), 9:00 PM (Night)
+  useEffect(() => {
+    if (!remindersActive) return;
+
+    const checkScheduledTime = () => {
+      const now = new Date();
+      const hours = now.getHours();
+      const mins = now.getMinutes();
+
+      // Trigger at 8:00 AM, 14:00 (2 PM), and 21:00 (9 PM)
+      if ((hours === 8 || hours === 14 || hours === 21) && mins === 0) {
+        if (Notification.permission === 'granted') {
+          new Notification('❄️ Winter Arc Daily Check (3x Scheduled Reminder)', {
+            body: `Time to perform your 7 daily core tasks! Target: shivanshyadav87087@gmail.com`,
+            icon: '/favicon.ico'
+          });
+        }
+        setNotificationToast(true);
+        setTimeout(() => setNotificationToast(false), 5000);
+      }
+    };
+
+    const intervalId = setInterval(checkScheduledTime, 60000); // Check every minute
+    return () => clearInterval(intervalId);
+  }, [remindersActive]);
+
+  // Enable Notifications Handler
+  const toggleReminders = () => {
+    if (!remindersActive) {
+      if ('Notification' in window && Notification.permission !== 'granted') {
+        Notification.requestPermission();
+      }
+      setRemindersActive(true);
+      setNotificationToast(true);
+      setTimeout(() => setNotificationToast(false), 4000);
+    } else {
+      setRemindersActive(false);
+    }
+  };
 
   // Total Winter Arc days (Sep 1 to Dec 31, 2026 = 122 days)
   const totalSeasonDays = 122;
@@ -379,6 +441,21 @@ export default function WinterArcTracker() {
         className="fixed top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[650px] bg-gradient-to-br from-cyan-500/20 via-blue-600/10 to-transparent rounded-full blur-[140px] pointer-events-none" 
       />
 
+      {/* 3 Times Daily Notification Toast */}
+      <AnimatePresence>
+        {notificationToast && (
+          <motion.div 
+            initial={{ opacity: 0, y: -50, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.9 }}
+            className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border-2 border-cyan-400 px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-cyan-200 font-mono text-xs"
+          >
+            <BellRing className="w-5 h-5 text-cyan-400 shrink-0 animate-bounce" />
+            <span>🔔 <strong>3x Daily Reminders Active!</strong> (8 AM, 2 PM, 9 PM) for <u>shivanshyadav87087@gmail.com</u></span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Toast Warning when clicking past/future tasks */}
       <AnimatePresence>
         {lockedToast && (
@@ -458,19 +535,37 @@ export default function WinterArcTracker() {
             
             {/* Header Title & Subtitle */}
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold uppercase tracking-wider shadow-sm">
-                <Zap className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
-                <span>4-Month Discipline Engine</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold uppercase tracking-wider shadow-sm">
+                  <Zap className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
+                  <span>4-Month Discipline Engine</span>
+                </div>
+
+                {/* 3-Times Daily Email Notification Button */}
+                <button
+                  onClick={toggleReminders}
+                  className={`px-3 py-1 rounded-full text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer border ${
+                    remindersActive 
+                      ? 'bg-emerald-950 text-emerald-300 border-emerald-500/60 shadow-md shadow-emerald-500/20' 
+                      : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                  }`}
+                >
+                  <Clock className={`w-3.5 h-3.5 ${remindersActive ? 'text-emerald-400 animate-spin' : 'text-slate-500'}`} style={{ animationDuration: '10s' }} />
+                  <span>{remindersActive ? '🔔 3x Daily Reminders (8 AM, 2 PM, 9 PM)' : '🔕 Reminders Off'}</span>
+                </button>
               </div>
+
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black font-serif tracking-tight text-white flex items-center gap-3">
                 <span>❄️ WINTER ARC</span>
                 <span className="text-xs sm:text-sm font-mono font-bold bg-cyan-950 text-cyan-300 border border-cyan-700/80 px-3 py-1 rounded-xl shadow-inner">
                   2026
                 </span>
               </h1>
-              <p className="text-xs sm:text-sm text-slate-400 font-mono">
-                1 Sep 2026 – 31 Dec 2026 • 122 Days of Relentless Growth
-              </p>
+
+              <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
+                <Mail className="w-3.5 h-3.5 text-cyan-400" />
+                <span>3x Daily Reminders (8 AM, 2 PM, 9 PM) Target: <u>shivanshyadav87087@gmail.com</u></span>
+              </div>
             </div>
 
             {/* Live Streak & Overall Progress Badge */}
