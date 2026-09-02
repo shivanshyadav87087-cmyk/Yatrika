@@ -23,7 +23,8 @@ import {
   Check,
   Star,
   ThumbsUp,
-  ChevronDown
+  ShieldCheck,
+  Activity
 } from 'lucide-react';
 
 const WINTER_ARC_START = '2026-09-01';
@@ -76,6 +77,14 @@ const TASKS = [
     icon: Moon,
     color: 'text-amber-400',
     bgColor: 'bg-amber-500/10 border-amber-500/30'
+  },
+  {
+    id: 'no_fap',
+    title: 'No Fap (Retention & Mind Control)',
+    category: 'Focus & Energy',
+    icon: Flame,
+    color: 'text-rose-400',
+    bgColor: 'bg-rose-500/10 border-rose-500/30'
   }
 ];
 
@@ -106,12 +115,31 @@ export default function WinterArcTracker() {
   });
 
   // Saved Data State: { '2026-09-01': { water: true, junk_food: true, ... } }
+  // September 1 is pre-populated as 100% completed!
   const [logs, setLogs] = useState(() => {
+    const sep1Completed = {
+      water: true,
+      junk_food: true,
+      study_dsa: true,
+      dsa_questions: true,
+      sleep: true,
+      no_fap: true
+    };
     try {
-      const saved = localStorage.getItem('winter_arc_logs_v4');
-      return saved ? JSON.parse(saved) : {};
+      const saved = localStorage.getItem('winter_arc_logs_v5');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          ...parsed,
+          '2026-09-01': {
+            ...sep1Completed,
+            ...(parsed['2026-09-01'] || {})
+          }
+        };
+      }
+      return { '2026-09-01': sep1Completed };
     } catch {
-      return {};
+      return { '2026-09-01': sep1Completed };
     }
   });
 
@@ -125,7 +153,7 @@ export default function WinterArcTracker() {
   // Persist logs to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem('winter_arc_logs_v4', JSON.stringify(logs));
+      localStorage.setItem('winter_arc_logs_v5', JSON.stringify(logs));
     } catch (e) {
       console.error('Failed to save logs to localStorage', e);
     }
@@ -181,7 +209,7 @@ export default function WinterArcTracker() {
         [taskId]: newStatus
       };
 
-      // Check if this action completes all 5 tasks for today
+      // Check if this action completes all 6 tasks for today
       const newCompletedCount = TASKS.reduce((acc, t) => (updatedDayData[t.id] ? acc + 1 : acc), 0);
       if (newCompletedCount === TASKS.length && !showCelebration) {
         setShowCelebration(true);
@@ -270,7 +298,7 @@ export default function WinterArcTracker() {
     const m = MONTHS[selectedMonthIdx];
     const days = [];
     const firstDayObj = new Date(m.year, m.monthIndex, 1);
-    const startingDayOfWeek = firstDayObj.getDay(); // 0=Sun, 1=Mon...
+    const startingDayOfWeek = firstDayObj.getDay();
 
     for (let dayNum = 1; dayNum <= m.days; dayNum++) {
       const dateObj = new Date(m.year, m.monthIndex, dayNum);
@@ -318,12 +346,12 @@ export default function WinterArcTracker() {
       color = 'text-amber-400 border-amber-500/40 bg-amber-500/10';
     } else if (avgPercent >= 50) {
       title = '🔥 SOLID PROGRESS & MOMENTUM!';
-      message = `Great consistency! You're averaging ${avgPercent}% habit completion. Stay focused on today's 5 tasks to build your streak further!`;
+      message = `Great consistency! You're averaging ${avgPercent}% habit completion. Stay focused on today's 6 tasks to build your streak further!`;
       badge = 'WARRIOR MOMENTUM';
       color = 'text-cyan-400 border-cyan-500/40 bg-cyan-500/10';
     } else {
       title = '🌱 EVERY DAY IS A FRESH CHANCE!';
-      message = `You are on the Winter Arc journey. Focus on completing all 5 tasks for Today to spark your streak!`;
+      message = `You are on the Winter Arc journey. Focus on completing all 6 tasks for Today to spark your streak!`;
       badge = 'RISING CHAMPION';
       color = 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10';
     }
@@ -390,7 +418,7 @@ export default function WinterArcTracker() {
               </div>
 
               <p className="text-xs text-slate-300 font-mono bg-slate-950 p-3 rounded-xl border border-slate-800">
-                You checked off all 5 core tasks for Today ({todayStr})! Tomorrow will unlock automatically when the new day arrives!
+                You checked off all 6 core tasks for Today ({todayStr})! Tomorrow will unlock automatically when the new day arrives!
               </p>
 
               <button
@@ -632,7 +660,7 @@ export default function WinterArcTracker() {
                 <p className="text-xs text-slate-400 max-w-sm">
                   {dailyProgressPercent === 100 
                     ? '🎉 Perfect 100%! Day completed & logged to your Winter Arc streak!'
-                    : 'Check off your 5 core daily tasks to complete the day.'}
+                    : 'Check off your 6 core daily tasks to complete the day.'}
                 </p>
               </div>
 
@@ -799,7 +827,7 @@ export default function WinterArcTracker() {
                       }
                     }}
                     disabled={dayItem.isFuture}
-                    title={`${dayItem.dateKey}: ${dayItem.count}/5 Completed`}
+                    title={`${dayItem.dateKey}: ${dayItem.count}/6 Completed`}
                     className={`h-16 sm:h-20 rounded-2xl p-1.5 sm:p-2 flex flex-col items-center justify-between transition-all border font-mono text-xs ${
                       dayItem.isFuture
                         ? 'bg-slate-950/40 text-slate-700 border-slate-900 cursor-not-allowed opacity-50'
@@ -830,14 +858,14 @@ export default function WinterArcTracker() {
                         <Check className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />
                       </div>
                     ) : dayItem.count > 0 ? (
-                      <span className="text-xs font-bold text-cyan-400">{dayItem.count}/5</span>
+                      <span className="text-xs font-bold text-cyan-400">{dayItem.count}/6</span>
                     ) : (
                       <span className="text-[10px] text-slate-600">-</span>
                     )}
 
                     {/* Bottom Indicator Label */}
                     <span className="text-[9px] text-slate-500 font-sans truncate">
-                      {dayItem.isPerfect ? 'COMPLETE ✓' : dayItem.isFuture ? 'LOCKED' : `${dayItem.count}/5`}
+                      {dayItem.isPerfect ? 'COMPLETE ✓' : dayItem.isFuture ? 'LOCKED' : `${dayItem.count}/6`}
                     </span>
                   </button>
                 );
@@ -853,7 +881,7 @@ export default function WinterArcTracker() {
                 </span>
                 <span className="flex items-center gap-1.5 text-cyan-400">
                   <span className="w-3 h-3 rounded-sm bg-slate-800 border border-cyan-500/40 block" /> 
-                  Partial (1-4)
+                  Partial (1-5)
                 </span>
                 <span className="flex items-center gap-1.5 text-slate-500">
                   <Lock className="w-3.5 h-3.5" /> Future Date
@@ -906,7 +934,7 @@ export default function WinterArcTracker() {
                         setSelectedDate(item.dateKey);
                         setActiveTab('daily');
                       }}
-                      title={`${item.label}: ${item.count}/5 Tasks (${item.percent}%)`}
+                      title={`${item.label}: ${item.count}/6 Tasks (${item.percent}%)`}
                       className="flex-1 flex flex-col items-center gap-2 group cursor-pointer h-full justify-end"
                     >
                       <span className="text-[10px] font-mono text-cyan-300 opacity-0 group-hover:opacity-100 transition-opacity font-bold">
@@ -1006,7 +1034,7 @@ export default function WinterArcTracker() {
               </div>
               <span className="text-xs font-mono text-slate-400 block font-bold uppercase">Perfect Days</span>
               <span className="text-3xl font-black text-cyan-400 font-serif">{stats.perfectDaysCount} Days</span>
-              <p className="text-xs text-slate-400">Days where all 5 discipline tasks were checked off completely.</p>
+              <p className="text-xs text-slate-400">Days where all 6 discipline tasks were checked off completely.</p>
             </div>
 
             <div className="p-6 rounded-3xl bg-slate-900 border-2 border-slate-800 space-y-3 sm:col-span-2 shadow-xl">
@@ -1015,7 +1043,7 @@ export default function WinterArcTracker() {
               </div>
               <span className="text-xs font-mono text-slate-400 block font-bold uppercase">Total Tasks Mastered</span>
               <span className="text-3xl font-black text-white font-serif">{stats.totalCompletedTasks} Completed Reps</span>
-              <p className="text-xs text-slate-400">Total individual habits logged across Hydration, Clean Nutrition, DSA, Code Practice, and Sleep.</p>
+              <p className="text-xs text-slate-400">Total individual habits logged across Hydration, Clean Nutrition, DSA, Code Practice, Sleep, and No Fap.</p>
             </div>
           </motion.div>
         )}
