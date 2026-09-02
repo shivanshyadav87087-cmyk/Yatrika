@@ -29,7 +29,9 @@ import {
   BellRing,
   Mail,
   Clock,
-  Send
+  Send,
+  AlertTriangle,
+  X
 } from 'lucide-react';
 
 const WINTER_ARC_START = '2026-09-01';
@@ -168,8 +170,12 @@ export default function WinterArcTracker() {
   const [activeTab, setActiveTab] = useState('daily'); // 'daily' | 'month' | 'chart' | 'stats'
   const [showCelebration, setShowCelebration] = useState(false);
   const [lockedToast, setLockedToast] = useState(false);
+  const [cannotReverseToast, setCannotReverseToast] = useState(false);
   const [notificationToast, setNotificationToast] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
+
+  // Pending Task Confirmation Modal State
+  const [pendingTaskModal, setPendingTaskModal] = useState(null);
 
   // Is Selected Date equal to Today?
   const isTodaySelected = selectedDate === todayStr;
@@ -291,20 +297,37 @@ export default function WinterArcTracker() {
     }
   };
 
-  // Toggle Task Completion (ONLY ALLOWED ON TODAY)
-  const toggleTask = (taskId) => {
+  // Task Click Handler (Enforces Confirmation Popup & Irreversible Completion Rule)
+  const handleTaskClick = (task) => {
     if (!isTodaySelected) {
       setLockedToast(true);
       setTimeout(() => setLockedToast(false), 3000);
       return;
     }
 
+    const currentStatus = !!selectedDayLog[task.id];
+
+    // IRREVERSIBLE RULE: If task is ALREADY completed, show warning toast and block unchecking!
+    if (currentStatus) {
+      setCannotReverseToast(true);
+      setTimeout(() => setCannotReverseToast(false), 3500);
+      return;
+    }
+
+    // UNCOMPLETED TASK: Show Confirmation Pop-up Modal before marking completed!
+    setPendingTaskModal(task);
+  };
+
+  // Confirm Task Completion (Locks in Task Permanently)
+  const confirmTaskCompletion = () => {
+    if (!pendingTaskModal) return;
+    const taskId = pendingTaskModal.id;
+
     setLogs((prev) => {
       const dayData = prev[selectedDate] || {};
-      const newStatus = !dayData[taskId];
       const updatedDayData = {
         ...dayData,
-        [taskId]: newStatus
+        [taskId]: true // Permanently mark as true
       };
 
       // Check if this action completes all 7 tasks for today
@@ -318,6 +341,8 @@ export default function WinterArcTracker() {
         [selectedDate]: updatedDayData
       };
     });
+
+    setPendingTaskModal(null);
   };
 
   // Calculate statistics & date list
@@ -478,7 +503,7 @@ export default function WinterArcTracker() {
             className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border-2 border-cyan-400 px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-cyan-200 font-mono text-xs"
           >
             <BellRing className="w-5 h-5 text-cyan-400 shrink-0 animate-bounce" />
-            <span>📧 <strong>Email Notification Dispatched!</strong> Sent to <u>shivanshyadav87087@gmail.com</u> (Check Inbox / Spam & Click "Activate Form" if needed!)</span>
+            <span>📧 <strong>Email Notification Dispatched!</strong> Sent to <u>shivanshyadav87087@gmail.com</u></span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -494,6 +519,94 @@ export default function WinterArcTracker() {
           >
             <Lock className="w-5 h-5 text-amber-400 shrink-0 animate-pulse" />
             <span>🔒 Future/Past Locked! Tasks can ONLY be checked off on <strong>TODAY's date ({todayStr})</strong>!</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Toast Warning when attempting to UNCHECK a completed task */}
+      <AnimatePresence>
+        {cannotReverseToast && (
+          <motion.div 
+            initial={{ opacity: 0, y: 50, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.9 }}
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border-2 border-rose-500/80 px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-rose-300 font-mono text-xs"
+          >
+            <ShieldCheck className="w-5 h-5 text-rose-400 shrink-0 animate-bounce" />
+            <span>🔒 <strong>Irreversible Task Lock:</strong> Completed tasks CANNOT be unchecked or reversed!</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* PRE-CHECK TASK CONFIRMATION POPUP MODAL */}
+      <AnimatePresence>
+        {pendingTaskModal && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+          >
+            <motion.div 
+              initial={{ scale: 0.8, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              className="bg-slate-900 border-2 border-amber-500/80 p-6 sm:p-8 rounded-3xl text-left shadow-2xl space-y-6 max-w-md w-full relative overflow-hidden"
+            >
+              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center">
+                    <AlertTriangle className="w-6 h-6 animate-pulse" />
+                  </div>
+                  <div>
+                    <h3 className="font-serif font-black text-xl text-white">CONFIRM TASK COMPLETION</h3>
+                    <span className="text-[11px] font-mono text-amber-400 uppercase font-bold">Irreversible Action Warning</span>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setPendingTaskModal(null)}
+                  className="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Task Details */}
+              <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center gap-4">
+                <div className={`p-3 rounded-xl ${pendingTaskModal.bgColor} border shrink-0`}>
+                  <pendingTaskModal.icon className={`w-6 h-6 ${pendingTaskModal.color}`} />
+                </div>
+                <div>
+                  <h4 className="font-bold text-white text-base">{pendingTaskModal.title}</h4>
+                  <span className="text-xs font-mono text-slate-400">{pendingTaskModal.category}</span>
+                </div>
+              </div>
+
+              {/* Strict Notice */}
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs font-mono text-amber-200 leading-relaxed">
+                ⚠️ <strong>STRICT DISCIPLINE RULE:</strong> Once marked as completed, this task is <strong>PERMANENTLY LOCKED</strong> for Today ({todayStr}) and <strong>CANNOT BE UNCHECKED OR REVERSED</strong>! Are you 100% sure you have completed this habit?
+              </div>
+
+              {/* Buttons */}
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  onClick={() => setPendingTaskModal(null)}
+                  className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs font-bold cursor-pointer transition-colors"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  onClick={confirmTaskCompletion}
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-mono text-xs font-black cursor-pointer shadow-lg shadow-emerald-500/25 transition-transform active:scale-95 flex items-center gap-1.5"
+                >
+                  <Check className="w-4 h-4 stroke-[3]" />
+                  <span>YES, MARK COMPLETED ✓</span>
+                </button>
+              </div>
+
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -844,15 +957,15 @@ export default function WinterArcTracker() {
                 return (
                   <motion.div
                     key={task.id}
-                    whileHover={isTodaySelected ? { scale: 1.01 } : {}}
-                    whileTap={isTodaySelected ? { scale: 0.99 } : {}}
-                    onClick={() => toggleTask(task.id)}
+                    whileHover={isTodaySelected && !isChecked ? { scale: 1.01 } : {}}
+                    whileTap={isTodaySelected && !isChecked ? { scale: 0.99 } : {}}
+                    onClick={() => handleTaskClick(task)}
                     className={`p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-center justify-between gap-4 ${
-                      isTodaySelected ? 'cursor-pointer' : 'cursor-not-allowed opacity-80'
-                    } ${
-                      isChecked 
-                        ? 'bg-slate-900/90 border-cyan-400/80 shadow-lg shadow-cyan-500/15' 
-                        : 'bg-slate-900/50 border-slate-800 hover:border-slate-700'
+                      isChecked
+                        ? 'bg-slate-900/90 border-cyan-400/80 shadow-lg shadow-cyan-500/15 cursor-not-allowed'
+                        : isTodaySelected 
+                          ? 'bg-slate-900/50 border-slate-800 hover:border-cyan-500/60 cursor-pointer' 
+                          : 'bg-slate-900/50 border-slate-800 cursor-not-allowed opacity-80'
                     }`}
                   >
                     <div className="flex items-center gap-4">
@@ -892,7 +1005,7 @@ export default function WinterArcTracker() {
                             ? 'bg-slate-950 text-slate-500 border-slate-800'
                             : 'bg-slate-950 text-amber-500 border-amber-900/40'
                       }`}>
-                        {isChecked ? 'DONE ✓' : isTodaySelected ? 'PENDING' : 'LOCKED 🔒'}
+                        {isChecked ? 'DONE ✓ (LOCKED 🔒)' : isTodaySelected ? 'PENDING' : 'LOCKED 🔒'}
                       </span>
                     </div>
                   </motion.div>
