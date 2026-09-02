@@ -19,9 +19,12 @@ import {
   Zap,
   Award,
   BarChart3,
-  Activity,
+  Lock,
   Check,
-  Star
+  Star,
+  PartyPopper,
+  ShieldAlert,
+  ThumbsUp
 } from 'lucide-react';
 
 const WINTER_ARC_START = '2026-09-01';
@@ -81,7 +84,7 @@ export default function WinterArcTracker() {
 
   const todayStr = useMemo(() => formatDateStr(new Date()), []);
   
-  // Set initial selectedDate to todayStr if between start & end, else start date
+  // Selected Date state
   const [selectedDate, setSelectedDate] = useState(() => {
     if (todayStr >= WINTER_ARC_START && todayStr <= WINTER_ARC_END) {
       return todayStr;
@@ -92,7 +95,7 @@ export default function WinterArcTracker() {
   // Saved Data State: { '2026-09-01': { water: true, junk_food: true, ... } }
   const [logs, setLogs] = useState(() => {
     try {
-      const saved = localStorage.getItem('winter_arc_logs_v2');
+      const saved = localStorage.getItem('winter_arc_logs_v3');
       return saved ? JSON.parse(saved) : {};
     } catch {
       return {};
@@ -101,11 +104,17 @@ export default function WinterArcTracker() {
 
   const [activeTab, setActiveTab] = useState('daily'); // 'daily' | 'chart' | 'calendar' | 'stats'
   const [showCelebration, setShowCelebration] = useState(false);
+  const [lockedToast, setLockedToast] = useState(false);
+
+  // Is Selected Date equal to Today?
+  const isTodaySelected = selectedDate === todayStr;
+  const isPastDate = selectedDate < todayStr;
+  const isFutureDate = selectedDate > todayStr;
 
   // Persist logs to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem('winter_arc_logs_v2', JSON.stringify(logs));
+      localStorage.setItem('winter_arc_logs_v3', JSON.stringify(logs));
     } catch (e) {
       console.error('Failed to save logs to localStorage', e);
     }
@@ -133,20 +142,25 @@ export default function WinterArcTracker() {
 
   const dailyProgressPercent = Math.round((completedCountForDay / TASKS.length) * 100);
 
-  // Robust Date Navigation (Prev / Next) using local Date construction
+  // Date Navigation (Prev / Next)
   const changeDateByDays = (offset) => {
     const [y, m, d] = selectedDate.split('-').map(Number);
     const dateObj = new Date(y, m - 1, d + offset);
     const newDateStr = formatDateStr(dateObj);
     
-    // Ensure navigation stays within Winter Arc bounds (Sep 1 to Dec 31)
     if (newDateStr >= WINTER_ARC_START && newDateStr <= WINTER_ARC_END) {
       setSelectedDate(newDateStr);
     }
   };
 
-  // Toggle Task Completion with celebration trigger
+  // Toggle Task Completion (ONLY ALLOWED ON TODAY)
   const toggleTask = (taskId) => {
+    if (!isTodaySelected) {
+      setLockedToast(true);
+      setTimeout(() => setLockedToast(false), 3000);
+      return;
+    }
+
     setLogs((prev) => {
       const dayData = prev[selectedDate] || {};
       const newStatus = !dayData[taskId];
@@ -155,11 +169,10 @@ export default function WinterArcTracker() {
         [taskId]: newStatus
       };
 
-      // Check if this action completes all 5 tasks for the day
+      // Check if this action completes all 5 tasks for today
       const newCompletedCount = TASKS.reduce((acc, t) => (updatedDayData[t.id] ? acc + 1 : acc), 0);
       if (newCompletedCount === TASKS.length && !showCelebration) {
         setShowCelebration(true);
-        setTimeout(() => setShowCelebration(false), 3000);
       }
 
       return {
@@ -219,7 +232,6 @@ export default function WinterArcTracker() {
     const [y, m, d] = selectedDate.split('-').map(Number);
     const result = [];
     
-    // Generate 14 consecutive days (7 before, current, 6 after)
     for (let offset = -7; offset <= 6; offset++) {
       const dateObj = new Date(y, m - 1, d + offset);
       const dateKey = formatDateStr(dateObj);
@@ -233,17 +245,51 @@ export default function WinterArcTracker() {
           shortDay: dateObj.toLocaleDateString('en-US', { weekday: 'narrow' }),
           count,
           percent,
-          isCurrent: dateKey === selectedDate
+          isCurrent: dateKey === selectedDate,
+          isToday: dateKey === todayStr
         });
       }
     }
     return result;
-  }, [selectedDate, logs]);
+  }, [selectedDate, logs, todayStr]);
+
+  // Compute graph appreciation metrics
+  const graphAppreciation = useMemo(() => {
+    if (!trendGraphData || trendGraphData.length === 0) return null;
+    const totalBars = trendGraphData.length;
+    const sumPercent = trendGraphData.reduce((acc, b) => acc + b.percent, 0);
+    const avgPercent = Math.round(sumPercent / totalBars);
+    const perfectCount = trendGraphData.filter(b => b.percent === 100).length;
+
+    let title = '';
+    let message = '';
+    let badge = '';
+    let color = '';
+
+    if (avgPercent >= 80) {
+      title = '🏆 LEGENDARY WINTER ARC DISCIPLINE!';
+      message = `Unstoppable momentum! You have an incredible ${avgPercent}% average completion rate over this timeframe with ${perfectCount} perfect 100% days!`;
+      badge = 'SUPERHUMAN DISCIPLINE';
+      color = 'text-amber-400 border-amber-500/40 bg-amber-500/10';
+    } else if (avgPercent >= 50) {
+      title = '🔥 SOLID PROGRESS & MOMENTUM!';
+      message = `Great consistency! You're averaging ${avgPercent}% habit completion. Stay focused on today's 5 tasks to build your streak further!`;
+      badge = 'WARRIOR MOMENTUM';
+      color = 'text-cyan-400 border-cyan-500/40 bg-cyan-500/10';
+    } else {
+      title = '🌱 EVERY DAY IS A FRESH CHANCE!';
+      message = `You are on the Winter Arc journey. Focus on completing all 5 tasks for Today to spark your streak!`;
+      badge = 'RISING CHAMPION';
+      color = 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10';
+    }
+
+    return { avgPercent, perfectCount, title, message, badge, color };
+  }, [trendGraphData]);
 
   return (
     <div className="min-h-screen w-full bg-slate-950 text-slate-100 font-sans selection:bg-cyan-500 selection:text-slate-950 relative overflow-x-hidden pb-20">
       
-      {/* Background Animated Particles & Glows */}
+      {/* Background Animated Glows */}
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-950/40 via-slate-950 to-slate-950 pointer-events-none" />
       <motion.div 
         animate={{ scale: [1, 1.2, 1], opacity: [0.15, 0.3, 0.15] }}
@@ -251,26 +297,63 @@ export default function WinterArcTracker() {
         className="fixed top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[650px] bg-gradient-to-br from-cyan-500/20 via-blue-600/10 to-transparent rounded-full blur-[140px] pointer-events-none" 
       />
 
-      {/* Confetti / 100% Celebration Particle Explosion Overlay */}
+      {/* Toast Warning when clicking past/future tasks */}
+      <AnimatePresence>
+        {lockedToast && (
+          <motion.div 
+            initial={{ opacity: 0, y: 50, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.9 }}
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border-2 border-amber-500/80 px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-amber-300 font-mono text-xs"
+          >
+            <Lock className="w-5 h-5 text-amber-400 shrink-0 animate-pulse" />
+            <span>🔒 Locked! You can only check off tasks on <strong>TODAY's date ({todayStr})</strong>!</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Confetti & Appreciation Modal when completing Today's tasks 100% */}
       <AnimatePresence>
         {showCelebration && (
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-black/40 backdrop-blur-sm"
+            className="fixed inset-0 z-50 pointer-events-auto flex items-center justify-center bg-black/70 backdrop-blur-md p-4"
           >
             <motion.div 
               initial={{ scale: 0.5, y: 30 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.8, opacity: 0 }}
-              className="bg-slate-900/95 border-2 border-cyan-400 p-8 rounded-3xl text-center shadow-2xl space-y-4 max-w-sm"
+              className="bg-slate-900 border-2 border-cyan-400 p-8 rounded-3xl text-center shadow-2xl space-y-5 max-w-md relative overflow-hidden"
             >
-              <div className="w-16 h-16 rounded-full bg-cyan-500/20 border border-cyan-400 flex items-center justify-center mx-auto text-cyan-300 shadow-xl animate-bounce">
-                <Trophy className="w-8 h-8" />
+              {/* Shimmer Effect */}
+              <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-amber-500/10 pointer-events-none" />
+
+              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-amber-500 to-rose-500 flex items-center justify-center mx-auto text-white shadow-2xl animate-bounce">
+                <Trophy className="w-10 h-10" />
               </div>
-              <h2 className="text-2xl font-serif font-black text-white">DAY COMPLETED! 🔥</h2>
-              <p className="text-xs text-cyan-300 font-mono">100% Discipline Achieved! Keep pushing your Winter Arc!</p>
+
+              <div className="space-y-2">
+                <span className="text-xs font-mono font-bold uppercase text-amber-400 bg-amber-950 px-3 py-1 rounded-full border border-amber-800">
+                  APPRECIATION UNLOCKED 🌟
+                </span>
+                <h2 className="text-3xl font-serif font-black text-white">TODAY COMPLETED! 🏆</h2>
+                <p className="text-sm text-cyan-200 font-sans italic">
+                  "Discipline is choosing between what you want now and what you want most."
+                </p>
+              </div>
+
+              <p className="text-xs text-slate-300 font-mono bg-slate-950 p-3 rounded-xl border border-slate-800">
+                You checked off all 5 core tasks for Today ({todayStr})! Your streak has been extended!
+              </p>
+
+              <button
+                onClick={() => setShowCelebration(false)}
+                className="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black font-mono text-sm shadow-xl cursor-pointer transition-transform active:scale-95"
+              >
+                KEEP GOING ⚡
+              </button>
             </motion.div>
           </motion.div>
         )}
@@ -415,7 +498,7 @@ export default function WinterArcTracker() {
             className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold transition-all text-xs flex items-center gap-1.5 cursor-pointer border border-slate-700"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset To Today</span>
+            <span>Go To Today ({todayStr})</span>
           </button>
         </div>
 
@@ -445,9 +528,24 @@ export default function WinterArcTracker() {
                 <span className="text-base sm:text-xl font-serif font-black text-white block">
                   {new Date(selectedDate.replace(/-/g, '/')).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
                 </span>
-                <span className="text-xs font-mono text-cyan-400 font-bold">
-                  {selectedDate === todayStr ? '📍 TODAY (ACTIVE)' : `Date Selected: ${selectedDate}`}
-                </span>
+                
+                {/* Date Status Lock Indicator */}
+                {isTodaySelected ? (
+                  <span className="text-xs font-mono text-emerald-400 font-bold inline-flex items-center gap-1 mt-0.5">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    📍 TODAY (CHECKLIST EDITABLE)
+                  </span>
+                ) : isPastDate ? (
+                  <span className="text-xs font-mono text-amber-400 font-bold inline-flex items-center gap-1 mt-0.5">
+                    <Lock className="w-3.5 h-3.5" />
+                    🔒 PAST LOG (READ-ONLY)
+                  </span>
+                ) : (
+                  <span className="text-xs font-mono text-cyan-400 font-bold inline-flex items-center gap-1 mt-0.5">
+                    <Lock className="w-3.5 h-3.5" />
+                    🔒 FUTURE DATE (LOCKED)
+                  </span>
+                )}
               </div>
 
               <button
@@ -463,6 +561,24 @@ export default function WinterArcTracker() {
                 <ChevronRight className="w-5 h-5" />
               </button>
             </div>
+
+            {/* Locked Notice Banner if not Today */}
+            {!isTodaySelected && (
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between text-xs font-mono text-amber-300">
+                <div className="flex items-center gap-2">
+                  <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0" />
+                  <span>
+                    <strong>Strict Discipline Rule:</strong> Tasks can only be checked off on <strong>TODAY ({todayStr})</strong>. Viewing historical or future logs is read-only.
+                  </span>
+                </div>
+                <button
+                  onClick={() => setSelectedDate(todayStr)}
+                  className="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs shrink-0 cursor-pointer hover:bg-amber-400 transition-colors"
+                >
+                  Switch To Today
+                </button>
+              </div>
+            )}
 
             {/* Animated Circular Progress Gauge */}
             <div className="p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950/50 border-2 border-cyan-500/30 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
@@ -518,10 +634,12 @@ export default function WinterArcTracker() {
                 return (
                   <motion.div
                     key={task.id}
-                    whileHover={{ scale: 1.01 }}
-                    whileTap={{ scale: 0.99 }}
+                    whileHover={isTodaySelected ? { scale: 1.01 } : {}}
+                    whileTap={isTodaySelected ? { scale: 0.99 } : {}}
                     onClick={() => toggleTask(task.id)}
-                    className={`p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-4 ${
+                    className={`p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-center justify-between gap-4 ${
+                      isTodaySelected ? 'cursor-pointer' : 'cursor-not-allowed opacity-80'
+                    } ${
                       isChecked 
                         ? 'bg-slate-900/90 border-cyan-400/80 shadow-lg shadow-cyan-500/15' 
                         : 'bg-slate-900/50 border-slate-800 hover:border-slate-700'
@@ -529,13 +647,15 @@ export default function WinterArcTracker() {
                   >
                     <div className="flex items-center gap-4">
                       {/* Interactive Checkbox */}
-                      <button className="shrink-0 transition-transform active:scale-90 cursor-pointer">
+                      <button className="shrink-0 transition-transform active:scale-90">
                         {isChecked ? (
                           <div className="w-8 h-8 rounded-xl bg-cyan-400 text-slate-950 flex items-center justify-center shadow-lg shadow-cyan-400/30 font-bold">
                             <Check className="w-5 h-5 stroke-[3]" />
                           </div>
-                        ) : (
+                        ) : isTodaySelected ? (
                           <Circle className="w-8 h-8 text-slate-600 hover:text-slate-400" />
+                        ) : (
+                          <Lock className="w-7 h-7 text-slate-600" />
                         )}
                       </button>
 
@@ -558,9 +678,11 @@ export default function WinterArcTracker() {
                       <span className={`text-xs font-mono px-3 py-1 rounded-full font-bold border ${
                         isChecked 
                           ? 'bg-cyan-950 text-cyan-300 border-cyan-700' 
-                          : 'bg-slate-950 text-slate-500 border-slate-800'
+                          : isTodaySelected 
+                            ? 'bg-slate-950 text-slate-500 border-slate-800'
+                            : 'bg-slate-950 text-amber-500 border-amber-900/40'
                       }`}>
-                        {isChecked ? 'DONE ✓' : 'PENDING'}
+                        {isChecked ? 'DONE ✓' : isTodaySelected ? 'PENDING' : 'LOCKED 🔒'}
                       </span>
                     </div>
                   </motion.div>
@@ -570,89 +692,120 @@ export default function WinterArcTracker() {
           </motion.div>
         )}
 
-        {/* TAB 2: GRAPH / PERFORMANCE TREND CHART */}
+        {/* TAB 2: PERFORMANCE TREND GRAPH & APPRECIATION SYSTEM */}
         {activeTab === 'chart' && (
           <motion.div 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-slate-900/90 p-6 sm:p-8 rounded-3xl border-2 border-slate-800 space-y-6 shadow-2xl"
+            className="space-y-6"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-              <div>
-                <h3 className="font-serif font-black text-2xl text-white flex items-center gap-2">
-                  <BarChart3 className="w-6 h-6 text-cyan-400" />
-                  <span>Consistency & Performance Graph</span>
-                </h3>
-                <p className="text-xs text-slate-400 font-mono mt-1">
-                  14-Day Rolling Completion Trend centered on {selectedDate}
-                </p>
+            <div className="bg-slate-900/90 p-6 sm:p-8 rounded-3xl border-2 border-slate-800 space-y-6 shadow-2xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                  <h3 className="font-serif font-black text-2xl text-white flex items-center gap-2">
+                    <BarChart3 className="w-6 h-6 text-cyan-400" />
+                    <span>Consistency & Performance Graph</span>
+                  </h3>
+                  <p className="text-xs text-slate-400 font-mono mt-1">
+                    14-Day Rolling Completion Trend centered on {selectedDate}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-4 text-xs font-mono">
+                  <span className="flex items-center gap-1.5 text-cyan-400 font-bold">
+                    <span className="w-3 h-3 rounded-sm bg-cyan-400 block" /> 100% Day
+                  </span>
+                  <span className="flex items-center gap-1.5 text-slate-400">
+                    <span className="w-3 h-3 rounded-sm bg-slate-700 block" /> Partial
+                  </span>
+                </div>
               </div>
 
-              <div className="flex items-center gap-4 text-xs font-mono">
-                <span className="flex items-center gap-1.5 text-cyan-400 font-bold">
-                  <span className="w-3 h-3 rounded-sm bg-cyan-400 block" /> 100% Day
-                </span>
-                <span className="flex items-center gap-1.5 text-slate-400">
-                  <span className="w-3 h-3 rounded-sm bg-slate-700 block" /> Partial
-                </span>
+              {/* Interactive Bar Chart */}
+              <div className="pt-4 space-y-4">
+                <div className="h-64 flex items-end justify-between gap-2 border-b border-slate-800 pb-2 px-2">
+                  {trendGraphData.map((item) => (
+                    <div 
+                      key={item.dateKey}
+                      onClick={() => {
+                        setSelectedDate(item.dateKey);
+                        setActiveTab('daily');
+                      }}
+                      title={`${item.label}: ${item.count}/5 Tasks (${item.percent}%)`}
+                      className="flex-1 flex flex-col items-center gap-2 group cursor-pointer h-full justify-end"
+                    >
+                      <span className="text-[10px] font-mono text-cyan-300 opacity-0 group-hover:opacity-100 transition-opacity font-bold">
+                        {item.percent}%
+                      </span>
+
+                      {/* Bar Column */}
+                      <div className="w-full max-w-[28px] bg-slate-950 rounded-t-xl overflow-hidden h-full flex items-end p-0.5 border border-slate-800">
+                        <motion.div 
+                          initial={{ height: 0 }}
+                          animate={{ height: `${Math.max(8, item.percent)}%` }}
+                          transition={{ duration: 0.5 }}
+                          className={`w-full rounded-t-lg transition-all ${
+                            item.percent === 100 
+                              ? 'bg-gradient-to-t from-cyan-600 to-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.6)]' 
+                              : item.percent > 0 
+                                ? 'bg-gradient-to-t from-slate-700 to-cyan-700' 
+                                : 'bg-slate-800'
+                          } ${item.isCurrent ? 'ring-2 ring-white' : ''}`}
+                        />
+                      </div>
+
+                      <div className="text-center">
+                        <span className={`text-[10px] font-mono block ${item.isToday ? 'text-emerald-400 font-black' : item.isCurrent ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>
+                          {item.shortDay}
+                        </span>
+                        <span className="text-[9px] font-mono text-slate-500 block truncate max-w-[32px]">
+                          {item.label.split(' ')[1]}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Chart Summary */}
+                <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between text-xs font-mono">
+                  <span className="text-slate-400">
+                    Click any bar above to navigate to that day!
+                  </span>
+                  <span className="text-cyan-400 font-bold">
+                    Selected: {selectedDate} {isTodaySelected ? '(TODAY)' : ''}
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* Interactive Bar Chart */}
-            <div className="pt-4 space-y-4">
-              <div className="h-64 flex items-end justify-between gap-2 border-b border-slate-800 pb-2 px-2">
-                {trendGraphData.map((item) => (
-                  <div 
-                    key={item.dateKey}
-                    onClick={() => {
-                      setSelectedDate(item.dateKey);
-                      setActiveTab('daily');
-                    }}
-                    title={`${item.label}: ${item.count}/5 Tasks (${item.percent}%)`}
-                    className="flex-1 flex flex-col items-center gap-2 group cursor-pointer h-full justify-end"
-                  >
-                    <span className="text-[10px] font-mono text-cyan-300 opacity-0 group-hover:opacity-100 transition-opacity font-bold">
-                      {item.percent}%
-                    </span>
-
-                    {/* Bar Column */}
-                    <div className="w-full max-w-[28px] bg-slate-950 rounded-t-xl overflow-hidden h-full flex items-end p-0.5 border border-slate-800">
-                      <motion.div 
-                        initial={{ height: 0 }}
-                        animate={{ height: `${Math.max(8, item.percent)}%` }}
-                        transition={{ duration: 0.5 }}
-                        className={`w-full rounded-t-lg transition-all ${
-                          item.percent === 100 
-                            ? 'bg-gradient-to-t from-cyan-600 to-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.6)]' 
-                            : item.percent > 0 
-                              ? 'bg-gradient-to-t from-slate-700 to-cyan-700' 
-                              : 'bg-slate-800'
-                        } ${item.isCurrent ? 'ring-2 ring-white' : ''}`}
-                      />
-                    </div>
-
-                    <div className="text-center">
-                      <span className={`text-[10px] font-mono block ${item.isCurrent ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>
-                        {item.shortDay}
-                      </span>
-                      <span className="text-[9px] font-mono text-slate-500 block truncate max-w-[32px]">
-                        {item.label.split(' ')[1]}
-                      </span>
-                    </div>
+            {/* GRAPH APPRECIATION SYSTEM CARD */}
+            {graphAppreciation && (
+              <motion.div 
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={`p-6 sm:p-8 rounded-3xl border-2 shadow-2xl space-y-4 relative overflow-hidden ${graphAppreciation.color}`}
+              >
+                <div className="flex items-center justify-between flex-wrap gap-3">
+                  <div className="flex items-center gap-2">
+                    <ThumbsUp className="w-6 h-6 animate-bounce" />
+                    <h4 className="font-serif font-black text-xl text-white">{graphAppreciation.title}</h4>
                   </div>
-                ))}
-              </div>
+                  <span className="text-xs font-mono font-bold px-3.5 py-1 rounded-full border bg-slate-950/80">
+                    {graphAppreciation.badge}
+                  </span>
+                </div>
 
-              {/* Chart Legend Summary */}
-              <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between text-xs font-mono">
-                <span className="text-slate-400">
-                  Click any bar above to switch your active checklist date!
-                </span>
-                <span className="text-cyan-400 font-bold">
-                  Selected Date: {selectedDate}
-                </span>
-              </div>
-            </div>
+                <p className="text-sm font-sans leading-relaxed text-slate-200">
+                  {graphAppreciation.message}
+                </p>
+
+                <div className="pt-2 flex items-center gap-6 text-xs font-mono text-slate-300">
+                  <span>📊 14-Day Avg Completion: <strong>{graphAppreciation.avgPercent}%</strong></span>
+                  <span>🏆 Perfect Days: <strong>{graphAppreciation.perfectCount} Days</strong></span>
+                </div>
+              </motion.div>
+            )}
+
           </motion.div>
         )}
 
@@ -685,6 +838,7 @@ export default function WinterArcTracker() {
                 const cCount = TASKS.reduce((acc, t) => (dayLog[t.id] ? acc + 1 : acc), 0);
                 const isPerfect = cCount === TASKS.length;
                 const isSelected = dateKey === selectedDate;
+                const isToday = dateKey === todayStr;
 
                 return (
                   <button
@@ -696,6 +850,8 @@ export default function WinterArcTracker() {
                     title={`Day ${index + 1}: ${dateKey} (${cCount}/5 Completed)`}
                     className={`h-12 rounded-xl p-1 font-mono text-[10px] flex flex-col items-center justify-center transition-all cursor-pointer border ${
                       isSelected ? 'ring-2 ring-white scale-105 z-10' : ''
+                    } ${
+                      isToday ? 'border-emerald-400 stroke-2 font-bold' : ''
                     } ${
                       isPerfect 
                         ? 'bg-cyan-500 text-slate-950 border-cyan-400 font-bold shadow-md shadow-cyan-500/20' 
