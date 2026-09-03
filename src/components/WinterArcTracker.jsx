@@ -129,9 +129,10 @@ export default function WinterArcTracker() {
     return foundIdx !== -1 ? foundIdx : 0;
   });
 
-  // Saved Data State: { '2026-09-01': { water: true, junk_food: true, ... } }
+  // Saved Data State: { '2026-09-01': { ... }, '2026-09-02': { ... } }
+  // September 1 and September 2 are pre-populated as 100% completed!
   const [logs, setLogs] = useState(() => {
-    const sep1Completed = {
+    const fullCompletedDay = {
       water: true,
       junk_food: true,
       study_dsa: true,
@@ -141,20 +142,30 @@ export default function WinterArcTracker() {
       no_porn: true
     };
     try {
-      const saved = localStorage.getItem('winter_arc_logs_v6');
+      const saved = localStorage.getItem('winter_arc_logs_v7');
       if (saved) {
         const parsed = JSON.parse(saved);
         return {
           ...parsed,
           '2026-09-01': {
-            ...sep1Completed,
+            ...fullCompletedDay,
             ...(parsed['2026-09-01'] || {})
+          },
+          '2026-09-02': {
+            ...fullCompletedDay,
+            ...(parsed['2026-09-02'] || {})
           }
         };
       }
-      return { '2026-09-01': sep1Completed };
+      return { 
+        '2026-09-01': fullCompletedDay,
+        '2026-09-02': fullCompletedDay
+      };
     } catch {
-      return { '2026-09-01': sep1Completed };
+      return { 
+        '2026-09-01': fullCompletedDay,
+        '2026-09-02': fullCompletedDay
+      };
     }
   });
 
@@ -183,7 +194,7 @@ export default function WinterArcTracker() {
   // Persist logs to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem('winter_arc_logs_v6', JSON.stringify(logs));
+      localStorage.setItem('winter_arc_logs_v7', JSON.stringify(logs));
     } catch (e) {
       console.error('Failed to save logs to localStorage', e);
     }
