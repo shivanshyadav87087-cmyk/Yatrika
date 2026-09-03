@@ -32,7 +32,8 @@ import {
   Send,
   AlertTriangle,
   X,
-  Wind
+  Wind,
+  ZapOff
 } from 'lucide-react';
 
 const WINTER_ARC_START = '2026-09-01';
@@ -106,15 +107,14 @@ const TASKS = [
 
 // ATMOSPHERIC SMOKY & FOG ANIMATION OVERLAY COMPONENT
 function SmokyBackgroundOverlay() {
-  // Generate random floating smoke particles
   const smokeParticles = useMemo(() => {
     return Array.from({ length: 14 }).map((_, i) => ({
       id: i,
       left: `${(i * 7 + 3) % 100}%`,
-      size: Math.floor(Math.random() * 120) + 80, // 80px to 200px
-      duration: Math.floor(Math.random() * 12) + 14, // 14s to 26s
+      size: Math.floor(Math.random() * 120) + 80,
+      duration: Math.floor(Math.random() * 12) + 14,
       delay: Math.floor(Math.random() * 8),
-      driftX: Math.floor(Math.random() * 80) - 40 // -40px to +40px
+      driftX: Math.floor(Math.random() * 80) - 40
     }));
   }, []);
 
@@ -188,7 +188,7 @@ function SmokyBackgroundOverlay() {
         />
       ))}
 
-      {/* Layer 3: Subtle Noise Overlay */}
+      {/* Layer 3: Subtle Grid Pattern */}
       <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:32px_32px] opacity-[0.03]" />
     </div>
   );
@@ -335,7 +335,6 @@ export default function WinterArcTracker() {
       const hours = now.getHours();
       const mins = now.getMinutes();
 
-      // Trigger at 8:00 AM, 14:00 (2 PM), and 21:00 (9 PM)
       if ((hours === 8 || hours === 14 || hours === 21) && mins === 0) {
         if (Notification.permission === 'granted') {
           new Notification('❄️ Winter Arc Daily Check (3x Scheduled Reminder)', {
@@ -347,7 +346,7 @@ export default function WinterArcTracker() {
       }
     };
 
-    const intervalId = setInterval(checkScheduledTime, 60000); // Check every minute
+    const intervalId = setInterval(checkScheduledTime, 60000);
     return () => clearInterval(intervalId);
   }, [remindersActive]);
 
@@ -393,7 +392,6 @@ export default function WinterArcTracker() {
     const dateObj = new Date(y, m - 1, d + offset);
     const newDateStr = formatDateStr(dateObj);
     
-    // Strict rule: Cannot go before Sep 1 or AFTER TODAY!
     if (newDateStr >= WINTER_ARC_START && newDateStr <= todayStr) {
       setSelectedDate(newDateStr);
     }
@@ -409,14 +407,12 @@ export default function WinterArcTracker() {
 
     const currentStatus = !!selectedDayLog[task.id];
 
-    // IRREVERSIBLE RULE: If task is ALREADY completed, show warning toast and block unchecking!
     if (currentStatus) {
       setCannotReverseToast(true);
       setTimeout(() => setCannotReverseToast(false), 3500);
       return;
     }
 
-    // UNCOMPLETED TASK: Show Confirmation Pop-up Modal before marking completed!
     setPendingTaskModal(task);
   };
 
@@ -429,10 +425,9 @@ export default function WinterArcTracker() {
       const dayData = prev[selectedDate] || {};
       const updatedDayData = {
         ...dayData,
-        [taskId]: true // Permanently mark as true
+        [taskId]: true
       };
 
-      // Check if this action completes all 7 tasks for today
       const newCompletedCount = TASKS.reduce((acc, t) => (updatedDayData[t.id] ? acc + 1 : acc), 0);
       if (newCompletedCount === TASKS.length && !showCelebration) {
         setShowCelebration(true);
@@ -763,9 +758,16 @@ export default function WinterArcTracker() {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="bg-slate-900/80 backdrop-blur-xl border-2 border-cyan-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden"
+          className="bg-slate-900/80 backdrop-blur-xl border-2 border-cyan-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden group hover:border-cyan-400/80 transition-colors"
         >
-          {/* Shimmer Ambient Glow */}
+          {/* COOL ANIMATION 1: Sweeping Light Beam Shimmer */}
+          <motion.div 
+            animate={{ x: ['-100%', '200%'] }}
+            transition={{ duration: 5, repeat: Infinity, repeatDelay: 4, ease: 'easeInOut' }}
+            className="absolute top-0 bottom-0 w-32 bg-gradient-to-r from-transparent via-cyan-400/15 to-transparent skew-x-12 pointer-events-none"
+          />
+
+          {/* Ambient Glow */}
           <div className="absolute top-0 right-0 w-60 h-60 bg-gradient-to-bl from-cyan-500/20 via-blue-500/10 to-transparent pointer-events-none" />
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
@@ -795,7 +797,7 @@ export default function WinterArcTracker() {
                 <button
                   onClick={sendInstantEmail}
                   disabled={sendingEmail}
-                  className="px-3.5 py-1.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs font-mono flex items-center gap-1.5 shadow-md shadow-cyan-500/30 transition-all cursor-pointer disabled:opacity-50"
+                  className="px-3.5 py-1.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs font-mono flex items-center gap-1.5 shadow-md shadow-cyan-500/30 transition-all cursor-pointer disabled:opacity-50 active:scale-95"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{sendingEmail ? 'Sending Email...' : '✉️ Send Test Email Now'}</span>
@@ -803,7 +805,7 @@ export default function WinterArcTracker() {
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black font-serif tracking-tight text-white flex items-center gap-3">
-                <span>❄️ WINTER ARC</span>
+                <span className="bg-gradient-to-r from-white via-cyan-200 to-cyan-400 bg-clip-text text-transparent">❄️ WINTER ARC</span>
                 <span className="text-xs sm:text-sm font-mono font-bold bg-cyan-950 text-cyan-300 border border-cyan-700/80 px-3 py-1 rounded-xl shadow-inner">
                   2026
                 </span>
@@ -815,12 +817,24 @@ export default function WinterArcTracker() {
               </div>
             </div>
 
-            {/* Live Streak & Overall Progress Badge */}
-            <div className="flex items-center gap-4 bg-slate-950/90 p-4 rounded-2xl border border-slate-800 shrink-0 shadow-lg">
+            {/* COOL ANIMATION 2: Pulsing Fire Aura Streak Badge */}
+            <motion.div 
+              whileHover={{ scale: 1.05 }}
+              className="flex items-center gap-4 bg-slate-950/90 p-4 rounded-2xl border border-slate-800 shrink-0 shadow-lg relative overflow-hidden"
+            >
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-lg">
-                  <Flame className="w-6 h-6 animate-bounce" style={{ animationDuration: '2s' }} />
+                <div className="relative">
+                  {/* Fire Pulse Aura */}
+                  <motion.div 
+                    animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.7, 0.3] }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute inset-0 bg-amber-500 rounded-xl blur-md"
+                  />
+                  <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 relative z-10 shadow-lg">
+                    <Flame className="w-6 h-6 animate-bounce" style={{ animationDuration: '2s' }} />
+                  </div>
                 </div>
+
                 <div>
                   <span className="text-[10px] uppercase font-mono text-slate-400 block font-bold">Current Streak</span>
                   <span className="text-2xl font-black text-white font-mono">{stats.currentStreak} <span className="text-xs text-amber-400 font-normal">Days 🔥</span></span>
@@ -833,7 +847,7 @@ export default function WinterArcTracker() {
                 <span className="text-[10px] uppercase font-mono text-slate-400 block font-bold">Season Progress</span>
                 <span className="text-2xl font-black text-cyan-400 font-mono">{stats.overallCompletionRate}%</span>
               </div>
-            </div>
+            </motion.div>
 
           </div>
 
@@ -850,65 +864,51 @@ export default function WinterArcTracker() {
             </div>
 
             <div className="w-full h-3 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-800 shadow-inner">
-              <div 
-                className="h-full bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 rounded-full transition-all duration-500 shadow-[0_0_12px_rgba(6,182,212,0.6)]"
-                style={{ width: `${Math.min(100, Math.max(0, (daysElapsed / totalSeasonDays) * 100))}%` }}
+              <motion.div 
+                initial={{ width: 0 }}
+                animate={{ width: `${Math.min(100, Math.max(0, (daysElapsed / totalSeasonDays) * 100))}%` }}
+                transition={{ duration: 1, ease: 'easeOut' }}
+                className="h-full bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 rounded-full shadow-[0_0_12px_rgba(6,182,212,0.6)]"
               />
             </div>
           </div>
 
         </motion.div>
 
-        {/* Navigation Tabs */}
+        {/* Navigation Tabs with Smooth Animated Pill */}
         <div className="flex flex-wrap items-center justify-between bg-slate-900/70 backdrop-blur-md p-1.5 rounded-2xl border border-slate-800 font-mono text-xs gap-2">
           <div className="flex items-center gap-1 flex-wrap">
-            <button
-              onClick={() => setActiveTab('daily')}
-              className={`px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                activeTab === 'daily' 
-                  ? 'bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25' 
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Daily Checklist</span>
-            </button>
+            {[
+              { id: 'daily', label: 'Daily Checklist', icon: CheckCircle2 },
+              { id: 'month', label: 'Month Calendar Grid', icon: CalendarIcon },
+              { id: 'chart', label: 'Performance Graph', icon: BarChart3 },
+              { id: 'stats', label: 'Badges', icon: Trophy }
+            ].map((tab) => {
+              const TabIcon = tab.icon;
+              const isActive = activeTab === tab.id;
 
-            <button
-              onClick={() => setActiveTab('month')}
-              className={`px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                activeTab === 'month' 
-                  ? 'bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25' 
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <CalendarIcon className="w-4 h-4" />
-              <span>Month Calendar Grid</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('chart')}
-              className={`px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                activeTab === 'chart' 
-                  ? 'bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25' 
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <BarChart3 className="w-4 h-4" />
-              <span>Performance Graph</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('stats')}
-              className={`px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                activeTab === 'stats' 
-                  ? 'bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25' 
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <Trophy className="w-4 h-4" />
-              <span>Badges</span>
-            </button>
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                    isActive ? 'text-slate-950 font-black' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeTabPill"
+                      transition={{ type: 'spring', duration: 0.5, bounce: 0.2 }}
+                      className="absolute inset-0 bg-cyan-400 rounded-xl shadow-lg shadow-cyan-400/30"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2">
+                    <TabIcon className="w-4 h-4" />
+                    <span>{tab.label}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           <button
@@ -919,7 +919,7 @@ export default function WinterArcTracker() {
                 setSelectedDate(WINTER_ARC_START);
               }
             }}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold transition-all text-xs flex items-center gap-1.5 cursor-pointer border border-slate-700"
+            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold transition-all text-xs flex items-center gap-1.5 cursor-pointer border border-slate-700 active:scale-95"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Go To Today ({todayStr})</span>
@@ -941,7 +941,7 @@ export default function WinterArcTracker() {
                 className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1 text-xs font-mono font-bold ${
                   selectedDate <= WINTER_ARC_START 
                     ? 'opacity-40 cursor-not-allowed bg-slate-950 text-slate-600' 
-                    : 'bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700'
+                    : 'bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 active:scale-95'
                 }`}
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -973,7 +973,7 @@ export default function WinterArcTracker() {
                 className={`p-2.5 rounded-xl transition-all flex items-center gap-1 text-xs font-mono font-bold ${
                   selectedDate >= todayStr 
                     ? 'opacity-30 cursor-not-allowed bg-slate-950 text-slate-600 border border-slate-900' 
-                    : 'bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 cursor-pointer'
+                    : 'bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 cursor-pointer active:scale-95'
                 }`}
                 title={selectedDate >= todayStr ? 'Tomorrow will unlock automatically when tomorrow arrives!' : 'Next Day'}
               >
@@ -1000,8 +1000,8 @@ export default function WinterArcTracker() {
               </div>
             )}
 
-            {/* Animated Circular Progress Gauge */}
-            <div className="p-6 rounded-3xl bg-gradient-to-r from-slate-900/90 via-slate-900/80 to-cyan-950/50 backdrop-blur-xl border-2 border-cyan-500/30 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
+            {/* COOL ANIMATION 3: Animated Circular Progress Gauge with Pulse Ripple */}
+            <div className="p-6 rounded-3xl bg-gradient-to-r from-slate-900/90 via-slate-900/80 to-cyan-950/50 backdrop-blur-xl border-2 border-cyan-500/30 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl relative overflow-hidden">
               <div className="space-y-1 text-center sm:text-left">
                 <span className="text-xs font-mono text-slate-400 block font-bold uppercase tracking-wider">Daily Discipline Completion</span>
                 <div className="flex items-baseline justify-center sm:justify-start gap-2">
@@ -1015,37 +1015,45 @@ export default function WinterArcTracker() {
                 </p>
               </div>
 
-              {/* Circular Gauge SVG */}
-              <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
-                <svg className="w-24 h-24 transform -rotate-90">
+              {/* Circular Gauge SVG with Pulse Ripple */}
+              <div className="relative w-28 h-28 flex items-center justify-center shrink-0">
+                {dailyProgressPercent === 100 && (
+                  <motion.div 
+                    animate={{ scale: [1, 1.4, 1], opacity: [0.5, 0, 0.5] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                    className="absolute inset-0 rounded-full bg-cyan-400/20 blur-md"
+                  />
+                )}
+
+                <svg className="w-28 h-28 transform -rotate-90">
                   <circle
-                    cx="48"
-                    cy="48"
-                    r="38"
+                    cx="56"
+                    cy="56"
+                    r="44"
                     stroke="#1e293b"
-                    strokeWidth="8"
+                    strokeWidth="9"
                     fill="transparent"
                   />
                   <circle
-                    cx="48"
-                    cy="48"
-                    r="38"
+                    cx="56"
+                    cy="56"
+                    r="44"
                     stroke="#06b6d4"
-                    strokeWidth="8"
+                    strokeWidth="9"
                     fill="transparent"
-                    strokeDasharray={2 * Math.PI * 38}
-                    strokeDashoffset={(2 * Math.PI * 38) * (1 - dailyProgressPercent / 100)}
+                    strokeDasharray={2 * Math.PI * 44}
+                    strokeDashoffset={(2 * Math.PI * 44) * (1 - dailyProgressPercent / 100)}
                     strokeLinecap="round"
-                    className="transition-all duration-500"
+                    className="transition-all duration-700 ease-out"
                   />
                 </svg>
-                <span className="absolute font-mono font-black text-sm text-cyan-300">
+                <span className="absolute font-mono font-black text-base text-cyan-300">
                   {dailyProgressPercent}%
                 </span>
               </div>
             </div>
 
-            {/* Interactive Tasks Checklist Cards */}
+            {/* COOL ANIMATION 4: 3D Tilt & Neon Glow Hover Cards */}
             <div className="space-y-3">
               {TASKS.map((task) => {
                 const IconComponent = task.icon;
@@ -1054,39 +1062,48 @@ export default function WinterArcTracker() {
                 return (
                   <motion.div
                     key={task.id}
-                    whileHover={isTodaySelected && !isChecked ? { scale: 1.01 } : {}}
-                    whileTap={isTodaySelected && !isChecked ? { scale: 0.99 } : {}}
+                    whileHover={isTodaySelected && !isChecked ? { scale: 1.015, y: -2 } : {}}
+                    whileTap={isTodaySelected && !isChecked ? { scale: 0.98 } : {}}
                     onClick={() => handleTaskClick(task)}
-                    className={`p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-center justify-between gap-4 backdrop-blur-md ${
+                    className={`p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-center justify-between gap-4 backdrop-blur-md relative overflow-hidden group ${
                       isChecked
                         ? 'bg-slate-900/90 border-cyan-400/80 shadow-lg shadow-cyan-500/15 cursor-not-allowed'
                         : isTodaySelected 
-                          ? 'bg-slate-900/60 border-slate-800 hover:border-cyan-500/60 cursor-pointer' 
+                          ? 'bg-slate-900/60 border-slate-800 hover:border-cyan-400/70 hover:shadow-[0_0_20px_rgba(6,182,212,0.2)] cursor-pointer' 
                           : 'bg-slate-900/50 border-slate-800 cursor-not-allowed opacity-80'
                     }`}
                   >
-                    <div className="flex items-center gap-4">
+                    {/* Checked Sparkle Aura */}
+                    {isChecked && (
+                      <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-cyan-500/10 to-transparent pointer-events-none" />
+                    )}
+
+                    <div className="flex items-center gap-4 relative z-10">
                       {/* Interactive Checkbox */}
                       <button className="shrink-0 transition-transform active:scale-90">
                         {isChecked ? (
-                          <div className="w-8 h-8 rounded-xl bg-cyan-400 text-slate-950 flex items-center justify-center shadow-lg shadow-cyan-400/30 font-bold">
+                          <motion.div 
+                            initial={{ scale: 0.5 }}
+                            animate={{ scale: 1 }}
+                            className="w-8 h-8 rounded-xl bg-cyan-400 text-slate-950 flex items-center justify-center shadow-lg shadow-cyan-400/40 font-bold"
+                          >
                             <Check className="w-5 h-5 stroke-[3]" />
-                          </div>
+                          </motion.div>
                         ) : isTodaySelected ? (
-                          <Circle className="w-8 h-8 text-slate-600 hover:text-slate-400" />
+                          <Circle className="w-8 h-8 text-slate-600 group-hover:text-cyan-400 transition-colors" />
                         ) : (
                           <Lock className="w-7 h-7 text-slate-600" />
                         )}
                       </button>
 
                       {/* Icon */}
-                      <div className={`p-3 rounded-xl ${task.bgColor} border shrink-0`}>
+                      <div className={`p-3 rounded-xl ${task.bgColor} border shrink-0 transition-transform group-hover:scale-110`}>
                         <IconComponent className={`w-6 h-6 ${task.color}`} />
                       </div>
 
                       {/* Task Description */}
                       <div>
-                        <h3 className={`text-base font-bold transition-colors ${isChecked ? 'line-through text-slate-400' : 'text-white'}`}>
+                        <h3 className={`text-base font-bold transition-colors ${isChecked ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-200'}`}>
                           {task.title}
                         </h3>
                         <span className="text-[11px] font-mono text-slate-400 block">{task.category}</span>
@@ -1094,12 +1111,12 @@ export default function WinterArcTracker() {
                     </div>
 
                     {/* Status Badge */}
-                    <div className="shrink-0">
-                      <span className={`text-xs font-mono px-3 py-1 rounded-full font-bold border ${
+                    <div className="shrink-0 relative z-10">
+                      <span className={`text-xs font-mono px-3 py-1 rounded-full font-bold border transition-all ${
                         isChecked 
-                          ? 'bg-cyan-950 text-cyan-300 border-cyan-700' 
+                          ? 'bg-cyan-950 text-cyan-300 border-cyan-700 shadow-md shadow-cyan-500/10' 
                           : isTodaySelected 
-                            ? 'bg-slate-950 text-slate-500 border-slate-800'
+                            ? 'bg-slate-950 text-slate-500 border-slate-800 group-hover:border-cyan-500/40 group-hover:text-cyan-300'
                             : 'bg-slate-950 text-amber-500 border-amber-900/40'
                       }`}>
                         {isChecked ? 'DONE ✓ (LOCKED 🔒)' : isTodaySelected ? 'PENDING' : 'LOCKED 🔒'}
@@ -1169,8 +1186,10 @@ export default function WinterArcTracker() {
                 const isSelected = dayItem.dateKey === selectedDate;
 
                 return (
-                  <button
+                  <motion.button
                     key={dayItem.dateKey}
+                    whileHover={!dayItem.isFuture ? { scale: 1.06, y: -2 } : {}}
+                    whileTap={!dayItem.isFuture ? { scale: 0.95 } : {}}
                     onClick={() => {
                       if (!dayItem.isFuture) {
                         setSelectedDate(dayItem.dateKey);
@@ -1183,12 +1202,12 @@ export default function WinterArcTracker() {
                       dayItem.isFuture
                         ? 'bg-slate-950/40 text-slate-700 border-slate-900 cursor-not-allowed opacity-50'
                         : isSelected
-                          ? 'ring-2 ring-white scale-105 z-10 bg-slate-900'
+                          ? 'ring-2 ring-white scale-105 z-10 bg-slate-900 shadow-xl'
                           : dayItem.isPerfect
-                            ? 'bg-emerald-950/40 border-emerald-500/80 text-emerald-300 shadow-md shadow-emerald-500/10 cursor-pointer hover:scale-105'
+                            ? 'bg-emerald-950/40 border-emerald-500/80 text-emerald-300 shadow-md shadow-emerald-500/10 cursor-pointer'
                             : dayItem.count > 0
-                              ? 'bg-slate-900 border-cyan-500/40 text-cyan-300 cursor-pointer hover:scale-105'
-                              : 'bg-slate-950 border-slate-800 text-slate-500 cursor-pointer hover:scale-105'
+                              ? 'bg-slate-900 border-cyan-500/40 text-cyan-300 cursor-pointer'
+                              : 'bg-slate-950 border-slate-800 text-slate-500 cursor-pointer'
                     }`}
                   >
                     {/* Top Row: Day Number & Today Badge */}
@@ -1218,7 +1237,7 @@ export default function WinterArcTracker() {
                     <span className="text-[9px] text-slate-500 font-sans truncate">
                       {dayItem.isPerfect ? 'COMPLETE ✓' : dayItem.isFuture ? 'LOCKED' : `${dayItem.count}/7`}
                     </span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -1297,7 +1316,7 @@ export default function WinterArcTracker() {
                         <motion.div 
                           initial={{ height: 0 }}
                           animate={{ height: `${Math.max(8, item.percent)}%` }}
-                          transition={{ duration: 0.5 }}
+                          transition={{ duration: 0.6, ease: 'easeOut' }}
                           className={`w-full rounded-t-lg transition-all ${
                             item.percent === 100 
                               ? 'bg-gradient-to-t from-cyan-600 to-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.6)]' 
@@ -1370,32 +1389,41 @@ export default function WinterArcTracker() {
             animate={{ opacity: 1, y: 0 }}
             className="grid grid-cols-1 sm:grid-cols-2 gap-4"
           >
-            <div className="p-6 rounded-3xl bg-slate-900/80 backdrop-blur-md border-2 border-slate-800 space-y-3 shadow-xl">
+            <motion.div 
+              whileHover={{ scale: 1.02 }}
+              className="p-6 rounded-3xl bg-slate-900/80 backdrop-blur-md border-2 border-slate-800 space-y-3 shadow-xl hover:border-amber-500/50 transition-colors"
+            >
               <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
-                <Flame className="w-6 h-6" />
+                <Flame className="w-6 h-6 animate-pulse" />
               </div>
               <span className="text-xs font-mono text-slate-400 block font-bold uppercase">Longest Streak</span>
               <span className="text-3xl font-black text-white font-serif">{stats.maxStreak} Days</span>
               <p className="text-xs text-slate-400">Highest consecutive 100% completion streak achieved during Winter Arc.</p>
-            </div>
+            </motion.div>
 
-            <div className="p-6 rounded-3xl bg-slate-900/80 backdrop-blur-md border-2 border-slate-800 space-y-3 shadow-xl">
+            <motion.div 
+              whileHover={{ scale: 1.02 }}
+              className="p-6 rounded-3xl bg-slate-900/80 backdrop-blur-md border-2 border-slate-800 space-y-3 shadow-xl hover:border-cyan-500/50 transition-colors"
+            >
               <div className="w-10 h-10 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold">
-                <Award className="w-6 h-6" />
+                <Award className="w-6 h-6 animate-pulse" />
               </div>
               <span className="text-xs font-mono text-slate-400 block font-bold uppercase">Perfect Days</span>
               <span className="text-3xl font-black text-cyan-400 font-serif">{stats.perfectDaysCount} Days</span>
               <p className="text-xs text-slate-400">Days where all 7 discipline tasks were checked off completely.</p>
-            </div>
+            </motion.div>
 
-            <div className="p-6 rounded-3xl bg-slate-900/80 backdrop-blur-md border-2 border-slate-800 space-y-3 sm:col-span-2 shadow-xl">
+            <motion.div 
+              whileHover={{ scale: 1.01 }}
+              className="p-6 rounded-3xl bg-slate-900/80 backdrop-blur-md border-2 border-slate-800 space-y-3 sm:col-span-2 shadow-xl hover:border-purple-500/50 transition-colors"
+            >
               <div className="w-10 h-10 rounded-2xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold">
-                <TrendingUp className="w-6 h-6" />
+                <TrendingUp className="w-6 h-6 animate-pulse" />
               </div>
               <span className="text-xs font-mono text-slate-400 block font-bold uppercase">Total Tasks Mastered</span>
               <span className="text-3xl font-black text-white font-serif">{stats.totalCompletedTasks} Completed Reps</span>
               <p className="text-xs text-slate-400">Total individual habits logged across Hydration, Clean Nutrition, DSA, Code Practice, Sleep, No Fap, and No Porn.</p>
-            </div>
+            </motion.div>
           </motion.div>
         )}
 
