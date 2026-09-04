@@ -90,6 +90,10 @@ export default function PragatiSpecial() {
   const [selectedMood, setSelectedMood] = useState('happy');
   const [badDayActive, setBadDayActive] = useState(false);
 
+  // New Top Action Buttons State
+  const [showAbToMaanJaaModal, setShowAbToMaanJaaModal] = useState(false);
+  const [showMaanGyiModal, setShowMaanGyiModal] = useState(false);
+
   // Persist Love Count
   useEffect(() => {
     try {
@@ -273,6 +277,30 @@ export default function PragatiSpecial() {
           <p className="text-xs sm:text-sm text-pink-200 font-mono">
             A cute, attractive space created specially to clear all confusion & bring a big smile to your face! 🧸✨
           </p>
+
+          {/* TOP 2 SPECIAL BUTTONS */}
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
+            <motion.button
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setShowAbToMaanJaaModal(true)}
+              className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 hover:from-purple-500 hover:to-rose-500 text-white font-mono text-xs sm:text-sm font-black tracking-wider uppercase shadow-[0_0_25px_rgba(236,72,153,0.5)] border-2 border-pink-300/60 cursor-pointer flex items-center gap-2"
+            >
+              <span>🥺 AB TO MAAN JAA</span>
+            </motion.button>
+
+            <motion.button
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => {
+                setShowMaanGyiModal(true);
+                triggerSparkleBlast();
+              }}
+              className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-white font-mono text-xs sm:text-sm font-black tracking-wider uppercase shadow-[0_0_25px_rgba(245,158,11,0.5)] border-2 border-amber-300/60 cursor-pointer flex items-center gap-2 animate-pulse"
+            >
+              <span>🎉 MAAN GYIIIIIII</span>
+            </motion.button>
+          </div>
         </motion.div>
 
         {/* FEATURE 10: SCRATCH PHOTO FRAME WITH AUTOMATIC SONG PLAYBACK */}
@@ -398,6 +426,76 @@ export default function PragatiSpecial() {
         <FinalSurpriseModal onTriggerEasterEgg={triggerEasterEgg} />
 
       </div>
+
+      {/* AB TO MAAN JAA MODAL */}
+      <AnimatePresence>
+        {showAbToMaanJaaModal && (
+          <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              className="w-full max-w-md bg-slate-900 border-2 border-pink-500/60 p-6 sm:p-8 rounded-3xl text-center space-y-5 shadow-2xl relative"
+            >
+              <button
+                onClick={() => setShowAbToMaanJaaModal(false)}
+                className="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-bold cursor-pointer"
+              >
+                ✕
+              </button>
+              <div className="text-5xl animate-bounce">🥺👉👈</div>
+              <h3 className="text-2xl font-serif font-black text-pink-300">Ab To Maan Jaa Pragati! 🌸</h3>
+              <p className="text-sm text-slate-200 font-sans leading-relaxed bg-slate-950/80 p-4 rounded-2xl border border-pink-500/30">
+                "Itne pyare rose petals, teddy bear, songs, confusion resolver aur special friendship dedication ke baad bhi gussa rahogi kya? 🌸 Kitna effort laga hai isko banane me... ab to smile kardo aur maan jaao! 🥺❤️"
+              </p>
+              <button
+                onClick={() => {
+                  setShowAbToMaanJaaModal(false);
+                  setShowMaanGyiModal(true);
+                  triggerSparkleBlast();
+                }}
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-mono font-bold text-sm shadow-lg hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+              >
+                Accha Theek Hai, Maan Gyiiii! 🥰✨
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* MAAN GYIIIIIII MODAL */}
+      <AnimatePresence>
+        {showMaanGyiModal && (
+          <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              className="w-full max-w-md bg-gradient-to-br from-pink-950 via-slate-900 to-purple-950 border-2 border-amber-400 p-6 sm:p-8 rounded-3xl text-center space-y-5 shadow-2xl relative"
+            >
+              <button
+                onClick={() => setShowMaanGyiModal(false)}
+                className="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-bold cursor-pointer"
+              >
+                ✕
+              </button>
+              <div className="text-6xl animate-bounce">🎉🥳💖</div>
+              <h3 className="text-3xl font-serif font-black bg-gradient-to-r from-amber-300 via-pink-300 to-rose-300 bg-clip-text text-transparent">
+                MAAN GYIIIIIII! 🎉
+              </h3>
+              <p className="text-sm text-pink-100 font-sans leading-relaxed bg-slate-950/90 p-4 rounded-2xl border border-amber-400/40 shadow-inner">
+                "YAAAYYYYY! 🎉🥳 Pragati finally maan gyi! This is officially the happiest moment! Thank you for having the sweetest smile and being such an irreplaceable best friend forever! ❤️✨"
+              </p>
+              <button
+                onClick={() => setShowMaanGyiModal(false)}
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-mono font-bold text-sm shadow-xl hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+              >
+                Enjoy Pragati Special Page 🧸🌸
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Bottom Marquee Banner */}
       <div className="w-full bg-gradient-to-r from-pink-600 via-rose-500 to-pink-600 text-white font-extrabold text-xs sm:text-sm py-2.5 border-t border-pink-400/40 shadow-xl overflow-hidden font-sans uppercase tracking-widest flex items-center z-20 mt-10">
