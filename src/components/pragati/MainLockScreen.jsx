@@ -5,7 +5,7 @@ import { CONFIG } from './data';
 import { TeddyBearSVG } from './TeddyCompanion';
 import RosePetalsOverlay from './RosePetalsOverlay';
 
-export default function MainLockScreen({ onUnlockSuccess }) {
+export default function MainLockScreen({ onUnlockSuccess, onAbToMaanJaa, onMaanGyi }) {
   const [codeInput, setCodeInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -27,6 +27,30 @@ export default function MainLockScreen({ onUnlockSuccess }) {
   return (
     <div className="fixed inset-0 z-[9999999] bg-slate-950 text-white flex items-center justify-center p-4 overflow-hidden selection:bg-pink-500 selection:text-white font-sans">
       <RosePetalsOverlay showPetals={true} />
+
+      {/* TOP ACTION BUTTONS BAR */}
+      {(onAbToMaanJaa || onMaanGyi) && (
+        <div className="absolute top-4 left-0 right-0 z-[99999999] flex items-center justify-center gap-2 sm:gap-3 px-4">
+          {onAbToMaanJaa && (
+            <button
+              type="button"
+              onClick={onAbToMaanJaa}
+              className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-600 to-rose-600 hover:from-purple-500 hover:to-rose-500 text-white font-mono text-xs font-black tracking-wider uppercase shadow-xl border border-pink-300/60 cursor-pointer active:scale-95 transition-transform"
+            >
+              🥺 AB TO MAAN JAA
+            </button>
+          )}
+          {onMaanGyi && (
+            <button
+              type="button"
+              onClick={onMaanGyi}
+              className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-white font-mono text-xs font-black tracking-wider uppercase shadow-xl border border-amber-300/60 cursor-pointer active:scale-95 transition-transform animate-pulse"
+            >
+              🎉 MAAN GYIIIIIII
+            </button>
+          )}
+        </div>
+      )}
       
       {/* Twinkling ambient stars */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">

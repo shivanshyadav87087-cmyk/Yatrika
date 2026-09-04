@@ -94,6 +94,53 @@ export default function PragatiSpecial() {
   const [showAbToMaanJaaModal, setShowAbToMaanJaaModal] = useState(false);
   const [showMaanGyiModal, setShowMaanGyiModal] = useState(false);
 
+  // Secret Notes Wall State (Write & Read Notes)
+  const [secretNotes, setSecretNotes] = useState(() => {
+    try {
+      const saved = localStorage.getItem('pragati_secret_notes');
+      return saved ? JSON.parse(saved) : [
+        {
+          id: 1,
+          author: 'Shivansh 🌸',
+          text: 'Pragati, your smile brightens up even the dullest days. Always stay happy and keep spreading joy! ✨',
+          date: 'Sep 4, 2026'
+        },
+        {
+          id: 2,
+          author: 'Best Friend 🧸',
+          text: 'Never let small confusions fade your shine! You are strong, amazing, and truly one of a kind. ❤️',
+          date: 'Sep 4, 2026'
+        }
+      ];
+    } catch {
+      return [];
+    }
+  });
+
+  const [newNoteAuthor, setNewNoteAuthor] = useState('');
+  const [newNoteText, setNewNoteText] = useState('');
+
+  const handleAddSecretNote = (e) => {
+    e.preventDefault();
+    if (!newNoteText.trim()) return;
+    const noteObj = {
+      id: Date.now(),
+      author: newNoteAuthor.trim() || 'Anonymous 💌',
+      text: newNoteText.trim(),
+      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    };
+    const updated = [noteObj, ...secretNotes];
+    setSecretNotes(updated);
+    try {
+      localStorage.setItem('pragati_secret_notes', JSON.stringify(updated));
+    } catch (err) {
+      console.error(err);
+    }
+    setNewNoteText('');
+    setNewNoteAuthor('');
+    triggerSparkleBlast();
+  };
+
   // Persist Love Count
   useEffect(() => {
     try {
@@ -178,11 +225,112 @@ export default function PragatiSpecial() {
 
   // Show Lock Screen if Site is Locked
   if (!isSiteUnlocked) {
-    return <MainLockScreen onUnlockSuccess={handleUnlockSite} />;
+    return (
+      <>
+        <MainLockScreen 
+          onUnlockSuccess={handleUnlockSite} 
+          onAbToMaanJaa={() => setShowAbToMaanJaaModal(true)} 
+          onMaanGyi={() => setShowMaanGyiModal(true)} 
+        />
+        {/* AB TO MAAN JAA MODAL */}
+        <AnimatePresence>
+          {showAbToMaanJaaModal && (
+            <div className="fixed inset-0 z-[999999999] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+              <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                className="w-full max-w-md bg-slate-900 border-2 border-pink-500/60 p-6 sm:p-8 rounded-3xl text-center space-y-5 shadow-2xl relative"
+              >
+                <button
+                  onClick={() => setShowAbToMaanJaaModal(false)}
+                  className="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-bold cursor-pointer"
+                >
+                  ✕
+                </button>
+                <div className="text-5xl animate-bounce">🥺👉👈</div>
+                <h3 className="text-2xl font-serif font-black text-pink-300">Ab To Maan Jaa Pragati! 🌸</h3>
+                <p className="text-sm text-slate-200 font-sans leading-relaxed bg-slate-950/80 p-4 rounded-2xl border border-pink-500/30">
+                  "Itne pyare rose petals, teddy bear, songs, confusion resolver aur special friendship dedication ke baad bhi gussa rahogi kya? 🌸 Kitna effort laga hai isko banane me... ab to smile kardo aur maan jaao! 🥺❤️"
+                </p>
+                <button
+                  onClick={() => {
+                    setShowAbToMaanJaaModal(false);
+                    setShowMaanGyiModal(true);
+                    triggerSparkleBlast();
+                  }}
+                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-mono font-bold text-sm shadow-lg hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                >
+                  Accha Theek Hai, Maan Gyiiii! 🥰✨
+                </button>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+
+        {/* MAAN GYIIIIIII MODAL */}
+        <AnimatePresence>
+          {showMaanGyiModal && (
+            <div className="fixed inset-0 z-[999999999] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+              <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                className="w-full max-w-md bg-gradient-to-br from-pink-950 via-slate-900 to-purple-950 border-2 border-amber-400 p-6 sm:p-8 rounded-3xl text-center space-y-5 shadow-2xl relative"
+              >
+                <button
+                  onClick={() => setShowMaanGyiModal(false)}
+                  className="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-bold cursor-pointer"
+                >
+                  ✕
+                </button>
+                <div className="text-6xl animate-bounce">🎉🥳💖</div>
+                <h3 className="text-3xl font-serif font-black bg-gradient-to-r from-amber-300 via-pink-300 to-rose-300 bg-clip-text text-transparent">
+                  MAAN GYIIIIIII! 🎉
+                </h3>
+                <p className="text-sm text-pink-100 font-sans leading-relaxed bg-slate-950/90 p-4 rounded-2xl border border-amber-400/40 shadow-inner">
+                  "YAAAYYYYY! 🎉🥳 Pragati finally maan gyi! This is officially the happiest moment! Thank you for having the sweetest smile and being such an irreplaceable best friend forever! ❤️✨"
+                </p>
+                <button
+                  onClick={() => setShowMaanGyiModal(false)}
+                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-mono font-bold text-sm shadow-xl hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                >
+                  Enjoy Pragati Special Page 🧸🌸
+                </button>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+      </>
+    );
   }
 
   return (
     <div className="relative min-h-screen w-full bg-slate-950 text-white flex flex-col items-center justify-between overflow-x-hidden select-none font-sans selection:bg-pink-500 selection:text-white pb-20">
+      
+      {/* STICKY TOP HEADER BAR WITH AB TO MAAN JAA & MAAN GYIIIIIII BUTTONS */}
+      <div className="sticky top-0 left-0 right-0 z-40 w-full bg-slate-950/95 backdrop-blur-xl border-b border-pink-500/40 py-3 px-4 flex items-center justify-center gap-3 shadow-2xl">
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => setShowAbToMaanJaaModal(true)}
+          className="px-5 sm:px-8 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 hover:from-purple-500 hover:to-rose-500 text-white font-mono text-xs sm:text-sm font-black tracking-wider uppercase shadow-[0_0_20px_rgba(236,72,153,0.5)] border-2 border-pink-300/60 cursor-pointer flex items-center gap-1.5"
+        >
+          <span>🥺 AB TO MAAN JAA</span>
+        </motion.button>
+
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => {
+            setShowMaanGyiModal(true);
+            triggerSparkleBlast();
+          }}
+          className="px-5 sm:px-8 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-white font-mono text-xs sm:text-sm font-black tracking-wider uppercase shadow-[0_0_20px_rgba(245,158,11,0.5)] border-2 border-amber-300/60 cursor-pointer flex items-center gap-1.5 animate-pulse"
+        >
+          <span>🎉 MAAN GYIIIIIII</span>
+        </motion.button>
+      </div>
       
       {/* EASTER EGGS DISCOVERY TRACKER */}
       <EasterEggsTracker discoveredEggs={discoveredEggs} totalEggs={10} />
@@ -492,6 +640,87 @@ export default function PragatiSpecial() {
               >
                 Enjoy Pragati Special Page 🧸🌸
               </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* SECRET NOTE MODAL (WRITE & READ NOTES) */}
+      <AnimatePresence>
+        {showSecretEnvelopeModal && (
+          <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+            <motion.div
+              initial={{ scale: 0.85, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.85, opacity: 0 }}
+              className="w-full max-w-xl bg-slate-900 border-2 border-pink-500/70 p-6 sm:p-8 rounded-3xl text-center space-y-6 shadow-[0_0_50px_rgba(236,72,153,0.3)] relative max-h-[90vh] overflow-y-auto"
+            >
+              <button
+                onClick={() => setShowSecretEnvelopeModal(false)}
+                className="absolute top-4 right-4 text-slate-400 hover:text-white text-xl font-bold cursor-pointer"
+              >
+                ✕
+              </button>
+
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-pink-500/10 border border-pink-500/40 text-pink-300 text-xs font-mono font-bold uppercase">
+                  <Mail className="w-4 h-4 text-pink-400" />
+                  <span>Interactive Secret Note Wall 💌</span>
+                </div>
+                <h3 className="text-2xl font-serif font-black text-white">Secret Notes for Pragati 🌸</h3>
+                <p className="text-xs text-slate-300 font-mono">
+                  Write any secret note below! Anyone can write and read notes left here.
+                </p>
+              </div>
+
+              {/* WRITE NEW NOTE FORM */}
+              <form onSubmit={handleAddSecretNote} className="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-left space-y-3 shadow-inner">
+                <h4 className="text-xs font-mono font-bold text-pink-300 uppercase tracking-wider flex items-center gap-1.5">
+                  <span>✍️ Leave a Secret Note</span>
+                </h4>
+                <input
+                  type="text"
+                  value={newNoteAuthor}
+                  onChange={(e) => setNewNoteAuthor(e.target.value)}
+                  placeholder="Your Name (Optional)"
+                  className="w-full bg-slate-900 border border-slate-800 focus:border-pink-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none font-mono"
+                />
+                <textarea
+                  value={newNoteText}
+                  onChange={(e) => setNewNoteText(e.target.value)}
+                  placeholder="Write your secret message or wish for Pragati..."
+                  rows={3}
+                  className="w-full bg-slate-900 border border-slate-800 focus:border-pink-500 rounded-xl p-3 text-xs text-white outline-none font-sans resize-none"
+                  required
+                />
+                <button
+                  type="submit"
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 hover:from-pink-500 hover:to-amber-400 text-white font-mono text-xs font-bold shadow-lg transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <Mail className="w-4 h-4" />
+                  <span>Post Secret Note 💌</span>
+                </button>
+              </form>
+
+              {/* READ NOTES LIST */}
+              <div className="space-y-3 text-left">
+                <h4 className="text-xs font-mono font-bold text-pink-300 uppercase tracking-wider flex items-center justify-between">
+                  <span>📜 Read Saved Secret Notes ({secretNotes.length})</span>
+                </h4>
+                <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                  {secretNotes.map((note) => (
+                    <div key={note.id} className="p-3.5 rounded-2xl bg-gradient-to-br from-slate-950 to-indigo-950/60 border border-pink-500/30 space-y-1.5 shadow">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-mono font-bold text-pink-300">{note.author}</span>
+                        <span className="text-[10px] font-mono text-slate-400">{note.date}</span>
+                      </div>
+                      <p className="text-xs text-slate-100 font-sans leading-relaxed whitespace-pre-wrap">
+                        {note.text}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </motion.div>
           </div>
         )}
