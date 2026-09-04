@@ -33,20 +33,12 @@ import PragatiQuiz from './pragati/PragatiQuiz';
 import EasterEggsTracker from './pragati/EasterEggsTracker';
 import PersonalizedRoseGenerator from './pragati/PersonalizedRoseGenerator';
 import FinalSurpriseModal from './pragati/FinalSurpriseModal';
+import ScratchPhotoFrame from './pragati/ScratchPhotoFrame';
 
 export default function PragatiSpecial() {
   const [showPetals, setShowPetals] = useState(true);
-  const [isPlayingMusic, setIsPlayingMusic] = useState(true);
-  const [musicVolume, setMusicVolume] = useState(() => {
-    try {
-      const saved = localStorage.getItem('pragati_music_volume');
-      return saved ? parseFloat(saved) : 0.8;
-    } catch {
-      return 0.8;
-    }
-  });
+  const [isPlayingMusic, setIsPlayingMusic] = useState(false); // Default false until user scratches/clicks!
 
-  const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(() => {
     try {
       const saved = localStorage.getItem('pragati_love_count');
@@ -55,6 +47,8 @@ export default function PragatiSpecial() {
       return 1;
     }
   });
+
+  const [isLiked, setIsLiked] = useState(false);
 
   // Flying hearts towards photo frame
   const [flyingPhotoHearts, setFlyingPhotoHearts] = useState([]);
@@ -83,7 +77,6 @@ export default function PragatiSpecial() {
   const [showSecretEnvelopeModal, setShowSecretEnvelopeModal] = useState(false);
   const [secretIndex, setSecretIndex] = useState(0);
   const [showBubbleGameModal, setShowBubbleGameModal] = useState(false);
-  const [poppedCount, setPoppedCount] = useState(0);
   const [selectedMood, setSelectedMood] = useState('happy');
   const [badDayActive, setBadDayActive] = useState(false);
 
@@ -119,6 +112,13 @@ export default function PragatiSpecial() {
     if (!discoveredEggs.includes(eggKey)) {
       setDiscoveredEggs((prev) => [...prev, eggKey]);
     }
+  };
+
+  // AUTOMATIC MUSIC PLAYBACK & SPARKLE BLAST ON SCRATCH REVEAL
+  const handleScratchReveal = () => {
+    setIsPlayingMusic(true); // Automatically starts song!
+    setSparkleBlastActive(true); // Triggers sparkle blast explosion!
+    setTimeout(() => setSparkleBlastActive(false), 3500);
   };
 
   const handleLike = () => {
@@ -262,49 +262,12 @@ export default function PragatiSpecial() {
           </p>
         </motion.div>
 
-        {/* FEATURE 10: GLOWING PHOTO FRAME OF PRAGATI */}
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.85 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          onClick={() => triggerEasterEgg('click_photo')}
-          className="relative group cursor-pointer"
-        >
-          {/* Pulsing Halo */}
-          <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 blur-xl opacity-70 group-hover:opacity-100 transition-opacity animate-pulse" />
-          
-          <div className="relative w-52 h-52 sm:w-64 sm:h-64 rounded-full overflow-hidden border-4 border-pink-400/80 shadow-[0_0_50px_rgba(236,72,153,0.6)] bg-slate-900 flex items-center justify-center">
-            <img 
-              src={CONFIG.PRAGATI_PHOTO} 
-              alt="Pragati" 
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              onError={(e) => {
-                // Graceful Avatar Fallback
-                e.target.style.display = 'none';
-                const fallback = e.target.nextElementSibling;
-                if (fallback) fallback.style.display = 'flex';
-              }}
-            />
-
-            <div className="hidden flex-col items-center justify-center p-4 text-center space-y-2 bg-gradient-to-br from-pink-950 to-slate-900 w-full h-full text-pink-200">
-              <Camera className="w-10 h-10 text-pink-400 animate-bounce" />
-              <span className="font-serif font-bold text-sm">Pragati's Avatar 🌸</span>
-            </div>
-          </div>
-
-          {/* Flying Hearts Animation toward Photo */}
-          {flyingPhotoHearts.map((h) => (
-            <motion.div
-              key={h.id}
-              initial={{ y: 20, opacity: 1, scale: 0.6 }}
-              animate={{ y: -80, opacity: 0, scale: 1.5 }}
-              transition={{ duration: 1.5 }}
-              className="absolute top-1/2 left-1/2 text-2xl pointer-events-none"
-            >
-              💖
-            </motion.div>
-          ))}
-        </motion.div>
+        {/* FEATURE 10: SCRATCH PHOTO FRAME WITH AUTOMATIC SONG PLAYBACK */}
+        <ScratchPhotoFrame 
+          onScratchReveal={handleScratchReveal} 
+          onTriggerEasterEgg={triggerEasterEgg} 
+          flyingHearts={flyingPhotoHearts} 
+        />
 
         {/* TOP INTERACTIVE ACTION BUTTONS BAR */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-3xl font-mono text-xs">
