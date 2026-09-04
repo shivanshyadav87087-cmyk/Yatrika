@@ -176,16 +176,52 @@ export default function PragatiSpecial() {
     }
   };
 
-  // AUTOMATIC MUSIC PLAYBACK & SPARKLE BLAST ON SCRATCH REVEAL
+  // Pre-instantiated HTML5 Audio for INSTANT 0-delay playback on Scratch Card reveal
+  const scratchAudioRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      const audio = new Audio("https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-piano-112199.mp3");
+      audio.loop = true;
+      audio.preload = "auto";
+      scratchAudioRef.current = audio;
+    } catch (e) {
+      console.error('Audio preload notice:', e);
+    }
+
+    return () => {
+      if (scratchAudioRef.current) {
+        scratchAudioRef.current.pause();
+      }
+    };
+  }, []);
+
+  // AUTOMATIC INSTANT MUSIC PLAYBACK & SPARKLE BLAST ON SCRATCH REVEAL
   const handleScratchReveal = () => {
-    setIsPlayingMusic(true); // Automatically starts song when revealed!
+    setIsPlayingMusic(true); // Sets state for YouTube player
     setSparkleBlastActive(true); // Triggers sparkle blast explosion!
     setTimeout(() => setSparkleBlastActive(false), 3500);
+
+    // INSTANT 0-DELAY HTML5 AUDIO PLAY
+    if (scratchAudioRef.current) {
+      try {
+        scratchAudioRef.current.currentTime = 0;
+        const playPromise = scratchAudioRef.current.play();
+        if (playPromise !== undefined) {
+          playPromise.catch((e) => console.warn('Browser audio policy notice:', e));
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
   };
 
-  // STOP MUSIC WHEN CARD IS COVERED AGAIN
+  // STOP MUSIC IMMEDIATELY WHEN CARD IS COVERED AGAIN
   const handleCoverCard = () => {
-    setIsPlayingMusic(false); // Automatically stops song when covered!
+    setIsPlayingMusic(false); // Stops YouTube stream
+    if (scratchAudioRef.current) {
+      scratchAudioRef.current.pause(); // Stops HTML5 Audio immediately!
+    }
   };
 
   const handleLike = () => {
