@@ -93,6 +93,7 @@ export default function PragatiSpecial() {
   // New Top Action Buttons State
   const [showAbToMaanJaaModal, setShowAbToMaanJaaModal] = useState(false);
   const [showMaanGyiModal, setShowMaanGyiModal] = useState(false);
+  const [playMaanGyiMusic, setPlayMaanGyiMusic] = useState(false);
 
   // Secret Notes Wall State (Write & Read Notes)
   const [secretNotes, setSecretNotes] = useState(() => {
@@ -211,6 +212,18 @@ export default function PragatiSpecial() {
     triggerEasterEgg('teddy_high_five');
   };
 
+  // Maan Gyi Modal & Dedicated YouTube Music Handlers
+  const handleOpenMaanGyiModal = () => {
+    setShowMaanGyiModal(true);
+    setPlayMaanGyiMusic(true);
+    triggerSparkleBlast();
+  };
+
+  const handleCloseMaanGyiModal = () => {
+    setShowMaanGyiModal(false);
+    setPlayMaanGyiMusic(false);
+  };
+
   // Unlock Site Handler with KUCHUPUCHU code
   const handleUnlockSite = () => {
     setIsSiteUnlocked(true);
@@ -245,10 +258,7 @@ export default function PragatiSpecial() {
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          onClick={() => {
-            setShowMaanGyiModal(true);
-            triggerSparkleBlast();
-          }}
+          onClick={handleOpenMaanGyiModal}
           className="px-5 sm:px-8 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-white font-mono text-xs sm:text-sm font-black tracking-wider uppercase shadow-[0_0_20px_rgba(245,158,11,0.5)] border-2 border-amber-300/60 cursor-pointer flex items-center gap-1.5 animate-pulse"
         >
           <span>🎉 MAAN GYIIIIIII</span>
@@ -291,6 +301,16 @@ export default function PragatiSpecial() {
           className="hidden"
           src="https://www.youtube.com/embed/8dTJ0BkKDzI?autoplay=1&loop=1&playlist=8dTJ0BkKDzI&enablejsapi=1"
           title="YouTube Short Music Player"
+          allow="autoplay"
+        />
+      )}
+
+      {/* MAAN GYI DEDICATED YOUTUBE AUDIO STREAM */}
+      {playMaanGyiMusic && (
+        <iframe
+          className="hidden"
+          src="https://www.youtube.com/embed/D-NAJbq03P8?autoplay=1&loop=1&playlist=D-NAJbq03P8&enablejsapi=1"
+          title="Maan Gyi Background Music Player"
           allow="autoplay"
         />
       )}
@@ -522,8 +542,7 @@ export default function PragatiSpecial() {
               <button
                 onClick={() => {
                   setShowAbToMaanJaaModal(false);
-                  setShowMaanGyiModal(true);
-                  triggerSparkleBlast();
+                  handleOpenMaanGyiModal();
                 }}
                 className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-mono font-bold text-sm shadow-lg hover:brightness-110 active:scale-95 transition-all cursor-pointer"
               >
@@ -545,7 +564,7 @@ export default function PragatiSpecial() {
               className="w-full max-w-md bg-gradient-to-br from-pink-950 via-slate-900 to-purple-950 border-2 border-amber-400 p-6 sm:p-8 rounded-3xl text-center space-y-5 shadow-2xl relative"
             >
               <button
-                onClick={() => setShowMaanGyiModal(false)}
+                onClick={handleCloseMaanGyiModal}
                 className="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-bold cursor-pointer"
               >
                 ✕
@@ -558,7 +577,7 @@ export default function PragatiSpecial() {
                 "YAAAYYYYY! 🎉🥳 Pragati finally maan gyi! This is officially the happiest moment! Thank you for having the sweetest smile and being such an irreplaceable best friend forever! ❤️✨"
               </p>
               <button
-                onClick={() => setShowMaanGyiModal(false)}
+                onClick={handleCloseMaanGyiModal}
                 className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-mono font-bold text-sm shadow-xl hover:brightness-110 active:scale-95 transition-all cursor-pointer"
               >
                 Enjoy Pragati Special Page 🧸🌸
