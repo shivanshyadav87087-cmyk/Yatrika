@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Heart, Camera, RotateCcw, Lock } from 'lucide-react';
+import { Sparkles, Heart, Camera, RotateCcw } from 'lucide-react';
 import { CONFIG } from './data';
 
 export default function ScratchPhotoFrame({ 
@@ -15,8 +15,6 @@ export default function ScratchPhotoFrame({
       return false;
     }
   });
-
-  const [scratchProgress, setScratchProgress] = useState(0);
 
   useEffect(() => {
     try {
@@ -102,10 +100,6 @@ export default function ScratchPhotoFrame({
                     Scratch / Tap To Reveal! 🌸
                   </p>
                 </div>
-
-                <span className="text-[10px] font-mono bg-black/40 text-amber-200 px-3 py-1 rounded-full border border-amber-300/40">
-                  🎵 Plays Song Automatically!
-                </span>
               </motion.div>
             )}
           </AnimatePresence>
