@@ -193,42 +193,6 @@ export default function PragatiSpecial() {
       {/* FLOATING CONTROLS & BAD DAY TOGGLE BAR (Bottom-Right) */}
       <div className="fixed bottom-6 right-6 z-40 flex items-center gap-2 flex-wrap justify-end">
         <BadDayMode badDayActive={badDayActive} setBadDayActive={setBadDayActive} />
-
-        <button
-          onClick={() => {
-            setShowPetals(!showPetals);
-            triggerEasterEgg('toggle_petals');
-          }}
-          className={`p-3 rounded-2xl border-2 font-mono text-xs flex items-center gap-2 cursor-pointer shadow-xl transition-all ${
-            showPetals 
-              ? 'bg-rose-950/90 text-rose-300 border-rose-500/80 shadow-rose-500/30' 
-              : 'bg-slate-900/90 text-slate-400 border-slate-800'
-          }`}
-          title="Toggle Falling Rose Petals"
-        >
-          <span>🌹 {showPetals ? 'Petals On' : 'Petals Off'}</span>
-        </button>
-
-        <motion.div
-          className="bg-slate-900/90 backdrop-blur-2xl border-2 border-pink-500/60 p-3 rounded-2xl shadow-2xl flex items-center gap-3 text-white font-sans text-xs border-pink-500/50 drop-shadow-[0_0_20px_rgba(236,72,153,0.35)]"
-        >
-          <button
-            onClick={() => setIsPlayingMusic(!isPlayingMusic)}
-            className="w-9 h-9 rounded-xl bg-gradient-to-br from-pink-500 via-rose-500 to-amber-500 flex items-center justify-center text-white shadow-lg cursor-pointer shrink-0 hover:scale-105 transition-transform"
-          >
-            {isPlayingMusic ? <Volume2 className="w-5 h-5 text-white animate-pulse" /> : <VolumeX className="w-5 h-5 text-slate-300" />}
-          </button>
-          
-          <div className="hidden sm:flex flex-col pr-1">
-            <div className="flex items-center gap-1.5 font-bold text-pink-300">
-              <Music className="w-3.5 h-3.5 text-pink-400" />
-              <span>Special Track</span>
-            </div>
-            <span className="text-[10px] text-slate-400 font-mono">
-              {isPlayingMusic ? 'Playing Audio' : 'Muted'}
-            </span>
-          </div>
-        </motion.div>
       </div>
 
       {/* Top Marquee Banner */}
