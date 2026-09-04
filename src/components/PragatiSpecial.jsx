@@ -14,7 +14,8 @@ import {
   Flower2, 
   ThumbsUp, 
   CloudRain,
-  Camera
+  Camera,
+  Lock
 } from 'lucide-react';
 
 import { CONFIG, SECRET_COMPLIMENTS } from './pragati/data';
@@ -33,8 +34,17 @@ import EasterEggsTracker from './pragati/EasterEggsTracker';
 import PersonalizedRoseGenerator from './pragati/PersonalizedRoseGenerator';
 import FinalSurpriseModal from './pragati/FinalSurpriseModal';
 import ScratchPhotoFrame from './pragati/ScratchPhotoFrame';
+import MainLockScreen from './pragati/MainLockScreen';
 
 export default function PragatiSpecial() {
+  const [isSiteUnlocked, setIsSiteUnlocked] = useState(() => {
+    try {
+      return localStorage.getItem('pragati_site_unlocked') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
   const [showPetals, setShowPetals] = useState(true);
   const [isPlayingMusic, setIsPlayingMusic] = useState(false); // Default false until user scratches/clicks!
 
@@ -149,6 +159,22 @@ export default function PragatiSpecial() {
     triggerEasterEgg('teddy_high_five');
   };
 
+  // Unlock Site Handler with KUCHUPUCHU code
+  const handleUnlockSite = () => {
+    setIsSiteUnlocked(true);
+    try {
+      localStorage.setItem('pragati_site_unlocked', 'true');
+    } catch (e) {
+      console.error(e);
+    }
+    triggerSparkleBlast();
+  };
+
+  // Show Lock Screen if Site is Locked
+  if (!isSiteUnlocked) {
+    return <MainLockScreen onUnlockSuccess={handleUnlockSite} />;
+  }
+
   return (
     <div className="relative min-h-screen w-full bg-slate-950 text-white flex flex-col items-center justify-between overflow-x-hidden select-none font-sans selection:bg-pink-500 selection:text-white pb-20">
       
@@ -198,6 +224,22 @@ export default function PragatiSpecial() {
       {/* FLOATING CONTROLS & BAD DAY TOGGLE BAR (Bottom-Right) */}
       <div className="fixed bottom-6 right-6 z-40 flex items-center gap-2 flex-wrap justify-end">
         <BadDayMode badDayActive={badDayActive} setBadDayActive={setBadDayActive} />
+
+        <button
+          onClick={() => {
+            setIsSiteUnlocked(false);
+            try {
+              localStorage.removeItem('pragati_site_unlocked');
+            } catch (e) {
+              console.error(e);
+            }
+          }}
+          className="p-3 rounded-2xl bg-slate-900/90 text-slate-300 hover:text-pink-300 border-2 border-slate-800 font-mono text-xs flex items-center gap-1.5 cursor-pointer shadow-xl transition-all"
+          title="Lock Website With Passcode"
+        >
+          <Lock className="w-3.5 h-3.5 text-pink-400" />
+          <span>Lock 🔒</span>
+        </button>
       </div>
 
       {/* Top Marquee Banner */}

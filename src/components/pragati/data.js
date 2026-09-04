@@ -4,7 +4,8 @@ import { Coffee, Headphones, BookOpen, Footprints, Sun, Gift } from 'lucide-reac
 export const CONFIG = {
   VIDEO_SRC: "/pragati-video.mp4",
   VOICE_MESSAGE_SRC: "/voice-message.mp3",
-  SECRET_PASSWORD: "chai",
+  SECRET_PASSWORD: "KUCHUPUCHU",
+  MAIN_SECRET_CODE: "KUCHUPUCHU",
   PRAGATI_PHOTO: "/pragati.jpg",
   PRAGATI_NAME: "Pragati"
 };
