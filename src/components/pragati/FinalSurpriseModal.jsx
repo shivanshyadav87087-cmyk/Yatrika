@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, Sparkles, X, Star, Copy, Check, Feather, Mail, Bookmark } from 'lucide-react';
 import { TeddyBearSVG } from './TeddyCompanion';
@@ -54,12 +55,12 @@ Thank you for being such a wonderful, sweet, and awesome person. Keep smiling, s
 
       {/* Fullscreen Cinematic Experience Modal */}
       <AnimatePresence>
-        {isOpen && (
+        {isOpen && createPortal(
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl p-3 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/90 backdrop-blur-xl p-3 sm:p-6 overflow-y-auto"
           >
             {/* Ambient Stars & Floating Petals Overlay */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -210,7 +211,8 @@ Thank you for being such a wonderful, sweet, and awesome person. Keep smiling, s
               </div>
 
             </motion.div>
-          </motion.div>
+          </motion.div>,
+          document.body
         )}
       </AnimatePresence>
     </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Video, X, Sparkles, Heart, Play } from 'lucide-react';
 import { CONFIG } from './data';
@@ -35,18 +36,18 @@ export default function VideoSurpriseModal() {
 
       {/* Cinematic Modal */}
       <AnimatePresence>
-        {isOpen && (
+        {isOpen && createPortal(
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl p-4"
+            className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/90 backdrop-blur-xl p-4 overflow-y-auto"
           >
             <motion.div
-              initial={{ scale: 0.7, y: 30 }}
+              initial={{ scale: 0.8, y: 30 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.7, opacity: 0 }}
-              className="bg-slate-900/95 border-2 border-pink-500 p-6 sm:p-8 rounded-3xl text-center shadow-2xl space-y-5 max-w-2xl w-full relative overflow-hidden backdrop-blur-xl"
+              exit={{ scale: 0.8, opacity: 0 }}
+              className="bg-slate-900/95 border-2 border-pink-500 p-6 sm:p-8 rounded-3xl text-center shadow-2xl space-y-5 max-w-2xl w-full max-h-[85vh] sm:max-h-[90vh] my-auto overflow-y-auto relative backdrop-blur-xl z-[100000]"
             >
               <button
                 onClick={() => setIsOpen(false)}
@@ -106,7 +107,8 @@ export default function VideoSurpriseModal() {
                 </motion.div>
               )}
             </motion.div>
-          </motion.div>
+          </motion.div>,
+          document.body
         )}
       </AnimatePresence>
     </div>

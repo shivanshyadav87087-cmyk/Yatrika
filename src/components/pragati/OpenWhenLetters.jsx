@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, X, Heart, Sparkles } from 'lucide-react';
 import { OPEN_WHEN_LETTERS } from './data';
@@ -38,19 +39,19 @@ export default function OpenWhenLetters() {
 
       {/* Letter Modal */}
       <AnimatePresence>
-        {activeLetter && (
+        {activeLetter && createPortal(
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl p-3 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/90 backdrop-blur-xl p-3 sm:p-6 overflow-y-auto"
           >
             <motion.div
-              initial={{ scale: 0.6, y: 40, rotateX: -10 }}
-              animate={{ scale: 1, y: 0, rotateX: 0 }}
-              exit={{ scale: 0.6, opacity: 0 }}
+              initial={{ scale: 0.8, y: 30 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.8, opacity: 0 }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="bg-gradient-to-b from-slate-900 via-slate-950 to-pink-950/95 border-2 border-pink-400/80 p-6 sm:p-10 rounded-[2.5rem] shadow-[0_0_70px_rgba(244,63,94,0.3)] space-y-6 max-w-2xl sm:max-w-3xl w-full max-h-[90vh] overflow-y-auto relative backdrop-blur-2xl text-left border-t-4 border-t-pink-400"
+              className="bg-gradient-to-b from-slate-900 via-slate-950 to-pink-950/95 border-2 border-pink-400/80 p-6 sm:p-10 rounded-[2.5rem] shadow-[0_0_70px_rgba(244,63,94,0.3)] space-y-6 max-w-2xl sm:max-w-3xl w-full max-h-[85vh] sm:max-h-[90vh] my-auto overflow-y-auto relative backdrop-blur-2xl text-left border-t-4 border-t-pink-400 z-[100000]"
             >
               <button
                 onClick={() => setActiveLetter(null)}
@@ -88,7 +89,8 @@ export default function OpenWhenLetters() {
                 <span>CLOSE & SAVE LETTER ❤️</span>
               </button>
             </motion.div>
-          </motion.div>
+          </motion.div>,
+          document.body
         )}
       </AnimatePresence>
     </div>
