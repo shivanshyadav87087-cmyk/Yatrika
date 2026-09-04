@@ -39,7 +39,8 @@ import MainLockScreen from './pragati/MainLockScreen';
 export default function PragatiSpecial() {
   const [isSiteUnlocked, setIsSiteUnlocked] = useState(() => {
     try {
-      return localStorage.getItem('pragati_site_unlocked') === 'true';
+      localStorage.removeItem('pragati_site_unlocked');
+      return sessionStorage.getItem('pragati_site_unlocked') === 'true';
     } catch {
       return false;
     }
@@ -163,7 +164,8 @@ export default function PragatiSpecial() {
   const handleUnlockSite = () => {
     setIsSiteUnlocked(true);
     try {
-      localStorage.setItem('pragati_site_unlocked', 'true');
+      sessionStorage.setItem('pragati_site_unlocked', 'true');
+      localStorage.removeItem('pragati_site_unlocked');
     } catch (e) {
       console.error(e);
     }
@@ -229,6 +231,7 @@ export default function PragatiSpecial() {
           onClick={() => {
             setIsSiteUnlocked(false);
             try {
+              sessionStorage.removeItem('pragati_site_unlocked');
               localStorage.removeItem('pragati_site_unlocked');
             } catch (e) {
               console.error(e);
