@@ -28,7 +28,6 @@ import SecretUnlock from './pragati/SecretUnlock';
 import InfiniteHugButton from './pragati/InfiniteHugButton';
 import BadDayMode from './pragati/BadDayMode';
 import VideoSurpriseModal from './pragati/VideoSurpriseModal';
-import VoiceMessageSection from './pragati/VoiceMessageSection';
 import PragatiQuiz from './pragati/PragatiQuiz';
 import EasterEggsTracker from './pragati/EasterEggsTracker';
 import PersonalizedRoseGenerator from './pragati/PersonalizedRoseGenerator';
@@ -324,9 +323,6 @@ export default function PragatiSpecial() {
 
         {/* NEW FEATURE #6: INFINITE HUG BUTTON */}
         <InfiniteHugButton />
-
-        {/* NEW FEATURE #8: VOICE MESSAGE SECTION */}
-        <VoiceMessageSection />
 
         {/* NEW FEATURE #10: PRAGATI QUIZ */}
         <PragatiQuiz />
