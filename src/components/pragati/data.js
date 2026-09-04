@@ -2,7 +2,7 @@ import { Coffee, Headphones, BookOpen, Footprints, Sun, Gift } from 'lucide-reac
 
 // CONFIGURATION VARIABLES (Easy to change in one central place!)
 export const CONFIG = {
-  VIDEO_SRC: "/pragati-video.mp4",
+  VIDEO_SRC: "https://www.youtube.com/embed/D-NAJbq03P8",
   VOICE_MESSAGE_SRC: "/voice-message.mp3",
   SECRET_PASSWORD: "KUCHUPUCHU",
   MAIN_SECRET_CODE: "KUCHUPUCHU",

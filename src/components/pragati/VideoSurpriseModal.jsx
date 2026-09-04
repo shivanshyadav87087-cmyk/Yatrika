@@ -5,6 +5,18 @@ import { Video, X, Sparkles, Heart, Play, Upload, Link, Trash2, CheckCircle2, Fi
 import { CONFIG } from './data';
 import { saveVideoBlob, getSavedVideoBlob, removeSavedVideoBlob } from './videoStorage';
 
+function getYouTubeEmbedUrl(url) {
+  if (!url) return '';
+  if (url.includes('youtube.com/embed/')) return url;
+  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/))([\w-]{11})/);
+  return match ? `https://www.youtube.com/embed/${match[1]}?autoplay=1&rel=0` : url;
+}
+
+function isYouTubeUrl(url) {
+  if (!url) return false;
+  return url.includes('youtube.com') || url.includes('youtu.be');
+}
+
 export default function VideoSurpriseModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [videoEnded, setVideoEnded] = useState(false);
@@ -238,15 +250,25 @@ export default function VideoSurpriseModal() {
 
               {/* Video Frame Container */}
               <div className="relative rounded-2xl overflow-hidden border-2 border-pink-400/80 bg-black aspect-video flex items-center justify-center shadow-2xl">
-                <video
-                  key={activeVideoSrc}
-                  controls
-                  autoPlay
-                  playsInline
-                  src={activeVideoSrc}
-                  onEnded={() => setVideoEnded(true)}
-                  className="w-full h-full object-contain"
-                />
+                {isYouTubeUrl(activeVideoSrc) ? (
+                  <iframe
+                    className="w-full h-full border-none"
+                    src={getYouTubeEmbedUrl(activeVideoSrc)}
+                    title="Special Video Surprise"
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <video
+                    key={activeVideoSrc}
+                    controls
+                    autoPlay
+                    playsInline
+                    src={activeVideoSrc}
+                    onEnded={() => setVideoEnded(true)}
+                    className="w-full h-full object-contain"
+                  />
+                )}
               </div>
 
               {/* Post Video Reveal Message */}
