@@ -19,7 +19,14 @@ import {
   Headphones, 
   Footprints, 
   Award,
-  X
+  X,
+  Mail,
+  Gamepad2,
+  Flower2,
+  ThumbsUp,
+  Meh,
+  Moon,
+  Sparkle
 } from 'lucide-react';
 
 // Realistic Organic Rose Petal SVG Icon
@@ -40,7 +47,7 @@ const RosePetalSVG = ({ fill = "#f43f5e", style }) => (
 );
 
 // Cute Vector Teddy Bear Component
-const TeddyBearSVG = ({ className = "w-24 h-24" }) => (
+const TeddyBearSVG = ({ className = "w-24 h-24", HighFiveActive = false }) => (
   <svg className={className} viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
     {/* Left Ear */}
     <circle cx="32" cy="32" r="18" fill="#d97706" />
@@ -51,6 +58,13 @@ const TeddyBearSVG = ({ className = "w-24 h-24" }) => (
     {/* Body */}
     <circle cx="60" cy="80" r="32" fill="#b45309" />
     <circle cx="60" cy="82" r="20" fill="#fde68a" />
+    {/* Raised High-Five Paw */}
+    {HighFiveActive && (
+      <g>
+        <circle cx="95" cy="50" r="12" fill="#d97706" />
+        <circle cx="95" cy="50" r="7" fill="#fde68a" />
+      </g>
+    )}
     {/* Head */}
     <circle cx="60" cy="52" r="30" fill="#d97706" />
     {/* Snout */}
@@ -100,11 +114,65 @@ const TEDDY_QUOTES = [
   "Take a deep breath, Pragati! Confusion is just a sign that you're growing. Trust yourself! 💖🌟"
 ];
 
+// 10 Daily Secret Compliments for Pragati
+const SECRET_COMPLIMENTS = [
+  "Pragati, your smile has a magical way of making everyone around you feel happier! 🌟",
+  "You have an amazingly kind heart, and your presence brings genuine warmth wherever you go! 💖",
+  "Don't ever doubt yourself! Your intelligence, grace, and unique charm make you one in a million! 🌸",
+  "Whenever confusion strikes, remember how far you've come. You are unstoppable! ⚡",
+  "You bring out the best in people just by being your authentic, wonderful self! ✨",
+  "A sweet reminder for Pragati: You deserve all the happiness, peace, and success in the world! 🌹",
+  "Your laughter is contagious and your heart is pure gold. Keep shining bright! 💎",
+  "No matter how tough a decision feels, trust your intuition — it never leads you wrong! 🎯",
+  "Pragati, you are deeply appreciated, valued, and cherished as a true best friend! ❤️",
+  "Take it easy today! You are doing incredible, and better things are heading your way! 🌈"
+];
+
+// Mood Selector Tailored Advice
+const MOOD_ADVICE = {
+  happy: { title: "🌟 Keep Radiating Joy!", quote: "Your happiness is infectious! Share that beautiful smile with the world today! 😄💖" },
+  confused: { title: "🎯 Take a Deep Breath!", quote: "Confusion is totally temporary! Pick 1 simple thing to do right now, and let everything else wait! 🧘‍♀️✨" },
+  tired: { title: "☕ Time to Rest & Recharge", quote: "You've been working so hard, Pragati! Take a 15-minute nap or drink some fresh water! 😴💤" },
+  loved: { title: "💖 Cherished & Appreciated!", quote: "You are surrounded by people who care about you deeply! Keep spreading love! 🧸🌹" }
+};
+
 export default function PragatiSpecial() {
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(1);
   const [isPlayingMusic, setIsPlayingMusic] = useState(true);
   const [showPetals, setShowPetals] = useState(true);
+
+  // FEATURE 1: Daily Secret Compliment Envelope State
+  const [showSecretEnvelopeModal, setShowSecretEnvelopeModal] = useState(false);
+  const [secretIndex, setSecretIndex] = useState(0);
+
+  // FEATURE 2: Sparkle & Heart Blast Effect State
+  const [sparkleBlastActive, setSparkleBlastActive] = useState(false);
+
+  // FEATURE 3: Teddy Bear High-Five Counter State
+  const [highFiveCount, setHighFiveCount] = useState(12);
+  const [highFiveAnimating, setHighFiveAnimating] = useState(false);
+
+  // FEATURE 4: 1-Minute Bubble Popper Game State
+  const [showBubbleGameModal, setShowBubbleGameModal] = useState(false);
+  const [poppedCount, setPoppedCount] = useState(0);
+  const [bubbles, setBubbles] = useState([
+    { id: 1, top: '20%', left: '15%', color: 'bg-pink-500' },
+    { id: 2, top: '40%', left: '70%', color: 'bg-rose-500' },
+    { id: 3, top: '65%', left: '25%', color: 'bg-purple-500' },
+    { id: 4, top: '30%', left: '45%', color: 'bg-cyan-500' },
+    { id: 5, top: '75%', left: '80%', color: 'bg-amber-500' },
+    { id: 6, top: '15%', left: '85%', color: 'bg-emerald-500' }
+  ]);
+
+  // FEATURE 5: Plant Virtual Rose Garden State
+  const [plantedRoses, setPlantedRoses] = useState([
+    { id: 1, type: '🌹 Red Velvet Rose', note: 'Friendship Rose' },
+    { id: 2, type: '🌸 Pink Blossom', note: 'Joy Rose' }
+  ]);
+
+  // FEATURE 6: Mood Selector State
+  const [selectedMood, setSelectedMood] = useState('happy');
 
   // Teddy Bear Interaction Modal State
   const [showTeddyModal, setShowTeddyModal] = useState(false);
@@ -119,6 +187,46 @@ export default function PragatiSpecial() {
       setIsLiked(true);
       setLikeCount(prev => prev + 1);
     }
+  };
+
+  // Sparkle Blast Trigger
+  const triggerSparkleBlast = () => {
+    setSparkleBlastActive(true);
+    setTimeout(() => setSparkleBlastActive(false), 3500);
+  };
+
+  // High-Five Teddy Handler
+  const handleTeddyHighFive = () => {
+    setHighFiveAnimating(true);
+    setHighFiveCount(prev => prev + 1);
+    setTimeout(() => setHighFiveAnimating(false), 1000);
+  };
+
+  // Plant a Virtual Rose
+  const plantVirtualRose = () => {
+    const roseTypes = ['🌹 Royal Velvet Rose', '🌸 Golden Glow Rose', '🌺 Radiant Sunshine Rose', '🥀 Mystic Violet Rose'];
+    const randomRose = roseTypes[Math.floor(Math.random() * roseTypes.length)];
+    setPlantedRoses(prev => [
+      ...prev,
+      { id: Date.now(), type: randomRose, note: `Planted for Pragati #${prev.length + 1}` }
+    ]);
+  };
+
+  // Pop a Bubble in Mini-Game
+  const popBubble = (id) => {
+    setPoppedCount(prev => prev + 1);
+    setBubbles(prev => prev.filter(b => b.id !== id));
+    setTimeout(() => {
+      setBubbles(prev => [
+        ...prev,
+        {
+          id: Date.now(),
+          top: `${Math.floor(Math.random() * 70) + 15}%`,
+          left: `${Math.floor(Math.random() * 80) + 10}%`,
+          color: ['bg-pink-500', 'bg-rose-500', 'bg-purple-500', 'bg-cyan-500', 'bg-amber-500'][Math.floor(Math.random() * 5)]
+        }
+      ]);
+    }, 400);
   };
 
   // Spin Pragati's Confusion Wheel
@@ -139,7 +247,7 @@ export default function PragatiSpecial() {
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-slate-950 text-white flex flex-col items-center justify-between overflow-x-hidden select-none font-sans selection:bg-pink-500 selection:text-white pb-16">
+    <div className="relative min-h-screen w-full bg-slate-950 text-white flex flex-col items-center justify-between overflow-x-hidden select-none font-sans selection:bg-pink-500 selection:text-white pb-20">
       
       {/* FALLING ROSE PETALS ANIMATION LAYER */}
       {showPetals && PETALS.map((petal) => (
@@ -173,6 +281,30 @@ export default function PragatiSpecial() {
         </motion.div>
       ))}
 
+      {/* SPARKLE & HEART BLAST OVERLAY */}
+      <AnimatePresence>
+        {sparkleBlastActive && (
+          <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
+            {Array.from({ length: 35 }).map((_, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 1, scale: 0, x: '50vw', y: '50vh' }}
+                animate={{
+                  opacity: [1, 0],
+                  scale: [0.5, 1.8],
+                  x: `${Math.floor(Math.random() * 100)}vw`,
+                  y: `${Math.floor(Math.random() * 100)}vh`
+                }}
+                transition={{ duration: 2.5, ease: 'easeOut' }}
+                className="absolute text-2xl"
+              >
+                {['💖', '🌸', '✨', '⭐', '🌹', '🧸', '💖'][i % 7]}
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </AnimatePresence>
+
       {/* Hidden YouTube Short Audio Stream */}
       {isPlayingMusic && (
         <iframe
@@ -192,7 +324,7 @@ export default function PragatiSpecial() {
           className="bg-slate-900/90 backdrop-blur-2xl border-2 border-pink-500/70 p-3.5 rounded-3xl shadow-2xl flex items-center gap-3 cursor-pointer group drop-shadow-[0_0_25px_rgba(236,72,153,0.4)]"
         >
           <div className="relative">
-            <TeddyBearSVG className="w-14 h-14 animate-bounce" />
+            <TeddyBearSVG className="w-14 h-14 animate-bounce" HighFiveActive={highFiveAnimating} />
             <motion.div 
               animate={{ scale: [1, 1.3, 1], opacity: [0.6, 1, 0.6] }}
               transition={{ duration: 1.5, repeat: Infinity }}
@@ -249,6 +381,115 @@ export default function PragatiSpecial() {
         </motion.div>
       </div>
 
+      {/* FEATURE 1: DAILY SECRET COMPLIMENT ENVELOPE MODAL */}
+      <AnimatePresence>
+        {showSecretEnvelopeModal && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+          >
+            <motion.div 
+              initial={{ scale: 0.7, y: 30 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.7, opacity: 0 }}
+              className="bg-slate-900/95 border-2 border-pink-400 p-6 sm:p-8 rounded-3xl text-center shadow-2xl space-y-5 max-w-md w-full relative overflow-hidden backdrop-blur-xl"
+            >
+              <button
+                onClick={() => setShowSecretEnvelopeModal(false)}
+                className="absolute top-4 right-4 p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="w-16 h-16 rounded-2xl bg-pink-500/20 text-pink-400 border border-pink-500/40 flex items-center justify-center mx-auto shadow-lg animate-bounce">
+                <Mail className="w-8 h-8" />
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-xs font-mono font-bold uppercase text-pink-400 bg-pink-950 px-3 py-1 rounded-full border border-pink-800">
+                  SECRET NOTE FOR PRAGATI 💌
+                </span>
+                <h3 className="text-2xl font-serif font-black text-white">Daily Surprise Compliment</h3>
+              </div>
+
+              <p className="text-sm text-slate-100 font-sans leading-relaxed bg-gradient-to-br from-pink-950/80 to-slate-950 p-5 rounded-2xl border border-pink-500/40 italic shadow-inner">
+                "{SECRET_COMPLIMENTS[secretIndex]}"
+              </p>
+
+              <button
+                onClick={() => setSecretIndex((prev) => (prev + 1) % SECRET_COMPLIMENTS.length)}
+                className="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-400 hover:to-rose-500 text-white font-black font-mono text-xs shadow-xl cursor-pointer transition-transform active:scale-95 flex items-center justify-center gap-2"
+              >
+                <Sparkles className="w-4 h-4 fill-white" />
+                <span>OPEN ANOTHER SECRET NOTE 💌</span>
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* FEATURE 4: 1-MINUTE STRESS-BUSTER BUBBLE POPPER GAME MODAL */}
+      <AnimatePresence>
+        {showBubbleGameModal && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
+          >
+            <motion.div 
+              initial={{ scale: 0.8, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              className="bg-slate-900/95 border-2 border-cyan-400 p-6 sm:p-8 rounded-3xl text-center shadow-2xl space-y-6 max-w-lg w-full relative overflow-hidden h-[480px] flex flex-col justify-between"
+            >
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div className="flex items-center gap-2">
+                  <Gamepad2 className="w-6 h-6 text-cyan-400" />
+                  <h3 className="font-serif font-black text-xl text-white">Stress-Buster Bubble Popper</h3>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-mono font-bold text-cyan-300 bg-cyan-950 px-3 py-1 rounded-full border border-cyan-800">
+                    Popped: {poppedCount} 🎈
+                  </span>
+                  <button
+                    onClick={() => setShowBubbleGameModal(false)}
+                    className="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Game Bubble Field */}
+              <div className="relative flex-1 bg-slate-950/90 rounded-2xl border border-slate-800 overflow-hidden my-2">
+                {bubbles.map((b) => (
+                  <motion.button
+                    key={b.id}
+                    initial={{ scale: 0.5, opacity: 0 }}
+                    animate={{ scale: [0.9, 1.1, 0.9], opacity: 1 }}
+                    transition={{ duration: 1.8, repeat: Infinity }}
+                    whileTap={{ scale: 1.4, opacity: 0 }}
+                    onClick={() => popBubble(b.id)}
+                    style={{ top: b.top, left: b.left }}
+                    className={`absolute p-4 rounded-full ${b.color} text-white shadow-lg shadow-pink-500/30 cursor-pointer flex items-center justify-center font-bold text-xs border-2 border-white/50 active:scale-125 transition-transform`}
+                  >
+                    💖
+                  </motion.button>
+                ))}
+              </div>
+
+              <p className="text-xs text-slate-400 font-mono">
+                Tap the floating hearts to pop them and clear stress!
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* TEDDY BEAR HUG & CHEER-UP MODAL */}
       <AnimatePresence>
         {showTeddyModal && (
@@ -272,7 +513,7 @@ export default function PragatiSpecial() {
               </button>
 
               <div className="w-24 h-24 mx-auto relative">
-                <TeddyBearSVG className="w-24 h-24 animate-bounce" />
+                <TeddyBearSVG className="w-24 h-24 animate-bounce" HighFiveActive={highFiveAnimating} />
                 <div className="absolute inset-0 bg-pink-500/20 rounded-full blur-xl pointer-events-none" />
               </div>
 
@@ -316,7 +557,7 @@ export default function PragatiSpecial() {
       </div>
 
       {/* Main Content Area */}
-      <div className="relative w-full max-w-4xl px-4 pt-8 flex flex-col items-center justify-center flex-1 z-10 space-y-10">
+      <div className="relative w-full max-w-4xl px-4 pt-8 flex flex-col items-center justify-center flex-1 z-10 space-y-8">
         
         {/* Title Header Badge */}
         <motion.div 
@@ -337,6 +578,81 @@ export default function PragatiSpecial() {
             A cute, attractive space created specially to clear all confusion & bring a big smile to your face! 🧸✨
           </p>
         </motion.div>
+
+        {/* FEATURE 6: PRAGATI'S 1-CLICK MOOD SELECTOR BAR */}
+        <div className="w-full max-w-3xl bg-slate-900/90 backdrop-blur-2xl p-4 rounded-3xl border-2 border-pink-500/40 shadow-xl space-y-3 text-center">
+          <span className="text-xs font-mono text-pink-300 font-bold uppercase tracking-wider block">
+            How are you feeling right now, Pragati? Tap your mood!
+          </span>
+
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {[
+              { id: 'happy', label: '😄 Happy', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
+              { id: 'confused', label: '🤔 Confused', color: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
+              { id: 'tired', label: '😴 Tired', color: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' },
+              { id: 'loved', label: '💖 Loved', color: 'bg-pink-500/20 text-pink-300 border-pink-500/40' }
+            ].map((m) => (
+              <button
+                key={m.id}
+                onClick={() => setSelectedMood(m.id)}
+                className={`px-4 py-2 rounded-2xl font-mono text-xs font-bold border transition-all cursor-pointer ${
+                  selectedMood === m.id 
+                    ? 'ring-2 ring-white scale-105 shadow-lg bg-pink-500 text-white border-pink-400' 
+                    : `${m.color} hover:bg-slate-800`
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Dynamic Advice Card */}
+          <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-xs font-sans text-slate-200">
+            <h4 className="font-serif font-bold text-pink-300 text-sm mb-1">{MOOD_ADVICE[selectedMood].title}</h4>
+            <p className="italic text-slate-300">{MOOD_ADVICE[selectedMood].quote}</p>
+          </div>
+        </div>
+
+        {/* TOP INTERACTIVE ACTION BUTTONS BAR */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-3xl font-mono text-xs">
+          
+          {/* FEATURE 1: Daily Secret Envelope Button */}
+          <button
+            onClick={() => setShowSecretEnvelopeModal(true)}
+            className="p-3.5 rounded-2xl bg-gradient-to-br from-pink-950 to-slate-900 border-2 border-pink-500/60 hover:border-pink-400 text-pink-200 font-bold flex flex-col items-center justify-center gap-1.5 shadow-lg cursor-pointer transition-transform active:scale-95"
+          >
+            <Mail className="w-5 h-5 text-pink-400 animate-bounce" />
+            <span>Secret Note 💌</span>
+          </button>
+
+          {/* FEATURE 2: Sparkle Blast Button */}
+          <button
+            onClick={triggerSparkleBlast}
+            className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-950 to-slate-900 border-2 border-amber-500/60 hover:border-amber-400 text-amber-200 font-bold flex flex-col items-center justify-center gap-1.5 shadow-lg cursor-pointer transition-transform active:scale-95"
+          >
+            <Sparkles className="w-5 h-5 text-amber-400 animate-spin" style={{ animationDuration: '6s' }} />
+            <span>Sparkle Blast ✨</span>
+          </button>
+
+          {/* FEATURE 3: High-Five Teddy Counter Button */}
+          <button
+            onClick={handleTeddyHighFive}
+            className="p-3.5 rounded-2xl bg-gradient-to-br from-rose-950 to-slate-900 border-2 border-rose-500/60 hover:border-rose-400 text-rose-200 font-bold flex flex-col items-center justify-center gap-1.5 shadow-lg cursor-pointer transition-transform active:scale-95"
+          >
+            <ThumbsUp className="w-5 h-5 text-rose-400" />
+            <span>High-Five Teddy 🖐️ ({highFiveCount})</span>
+          </button>
+
+          {/* FEATURE 4: Stress-Buster Popper Game Button */}
+          <button
+            onClick={() => setShowBubbleGameModal(true)}
+            className="p-3.5 rounded-2xl bg-gradient-to-br from-cyan-950 to-slate-900 border-2 border-cyan-500/60 hover:border-cyan-400 text-cyan-200 font-bold flex flex-col items-center justify-center gap-1.5 shadow-lg cursor-pointer transition-transform active:scale-95"
+          >
+            <Gamepad2 className="w-5 h-5 text-cyan-400 animate-pulse" />
+            <span>Bubble Popper 🎈</span>
+          </button>
+
+        </div>
 
         {/* Featured Circular Photo Frame of Pragati */}
         <motion.div 
@@ -363,7 +679,7 @@ export default function PragatiSpecial() {
             style={{ animationDuration: '2.5s' }}
             title="Click Teddy!"
           >
-            <TeddyBearSVG className="w-8 h-8" />
+            <TeddyBearSVG className="w-8 h-8" HighFiveActive={highFiveAnimating} />
           </div>
         </motion.div>
 
@@ -413,6 +729,37 @@ export default function PragatiSpecial() {
             <span>{isSpinning ? 'SPINNING THE MAGIC WHEEL...' : '✨ RESOLVE MY CONFUSION NOW! ✨'}</span>
           </button>
         </motion.div>
+
+        {/* FEATURE 5: PLANT A VIRTUAL ROSE GARDEN FOR PRAGATI */}
+        <div className="w-full max-w-3xl bg-slate-900/90 backdrop-blur-2xl p-6 rounded-3xl border-2 border-rose-500/40 shadow-2xl space-y-4 text-center">
+          <div className="flex items-center justify-between flex-wrap gap-2 border-b border-slate-800 pb-3">
+            <div className="flex items-center gap-2 text-rose-300 font-serif font-bold text-lg">
+              <Flower2 className="w-6 h-6 text-rose-400" />
+              <span>Pragati's Virtual Rose Garden</span>
+            </div>
+
+            <button
+              onClick={plantVirtualRose}
+              className="px-4 py-2 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-mono text-xs font-bold cursor-pointer transition-transform active:scale-95 shadow-md flex items-center gap-1.5"
+            >
+              <span>🌹 Plant a New Rose</span>
+            </button>
+          </div>
+
+          {/* Planted Roses Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            {plantedRoses.map((rose) => (
+              <div 
+                key={rose.id}
+                className="p-3 rounded-2xl bg-slate-950 border border-slate-800 text-center space-y-1 shadow-md hover:border-rose-500/50 transition-colors"
+              >
+                <div className="text-2xl animate-pulse">🌹</div>
+                <h5 className="text-xs font-bold text-rose-300 font-serif truncate">{rose.type}</h5>
+                <span className="text-[10px] font-mono text-slate-400 block">{rose.note}</span>
+              </div>
+            ))}
+          </div>
+        </div>
 
         {/* Special Hindi Message Glassmorphism Card */}
         <motion.div 
