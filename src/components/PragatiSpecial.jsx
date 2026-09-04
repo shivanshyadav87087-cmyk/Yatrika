@@ -1,6 +1,26 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Heart, Sparkles, Star, Quote, Music, Sun, ShieldCheck, Volume2, VolumeX, Play } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  Heart, 
+  Sparkles, 
+  Star, 
+  Quote, 
+  Music, 
+  Sun, 
+  Volume2, 
+  VolumeX, 
+  Smile, 
+  Compass, 
+  Zap, 
+  RefreshCw, 
+  Gift, 
+  Coffee, 
+  BookOpen, 
+  Headphones, 
+  Footprints, 
+  Award,
+  X
+} from 'lucide-react';
 
 // Realistic Organic Rose Petal SVG Icon
 const RosePetalSVG = ({ fill = "#f43f5e", style }) => (
@@ -19,21 +39,80 @@ const RosePetalSVG = ({ fill = "#f43f5e", style }) => (
   </svg>
 );
 
-// Generate 20 distinct falling rose petals across the screen
-const PETALS = Array.from({ length: 20 }).map((_, i) => ({
+// Cute Vector Teddy Bear Component
+const TeddyBearSVG = ({ className = "w-24 h-24" }) => (
+  <svg className={className} viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    {/* Left Ear */}
+    <circle cx="32" cy="32" r="18" fill="#d97706" />
+    <circle cx="32" cy="32" r="11" fill="#fef3c7" />
+    {/* Right Ear */}
+    <circle cx="88" cy="32" r="18" fill="#d97706" />
+    <circle cx="88" cy="32" r="11" fill="#fef3c7" />
+    {/* Body */}
+    <circle cx="60" cy="80" r="32" fill="#b45309" />
+    <circle cx="60" cy="82" r="20" fill="#fde68a" />
+    {/* Head */}
+    <circle cx="60" cy="52" r="30" fill="#d97706" />
+    {/* Snout */}
+    <ellipse cx="60" cy="58" rx="14" ry="11" fill="#fef3c7" />
+    <ellipse cx="60" cy="53" rx="6" ry="4" fill="#451a03" />
+    {/* Eyes */}
+    <circle cx="48" cy="46" r="4.5" fill="#451a03" />
+    <circle cx="72" cy="46" r="4.5" fill="#451a03" />
+    <circle cx="49.5" cy="44.5" r="1.5" fill="#ffffff" />
+    <circle cx="73.5" cy="44.5" r="1.5" fill="#ffffff" />
+    {/* Cheeks */}
+    <circle cx="40" cy="56" r="5" fill="#f43f5e" opacity="0.5" />
+    <circle cx="80" cy="56" r="5" fill="#f43f5e" opacity="0.5" />
+    {/* Smile */}
+    <path d="M54 62 Q60 67 66 62" stroke="#451a03" strokeWidth="2.5" strokeLinecap="round" />
+    {/* Cute Heart in Paw */}
+    <path d="M60 76 C55 70 45 74 48 82 C51 90 60 95 60 95 C60 95 69 90 72 82 C75 74 65 70 60 76 Z" fill="#f43f5e" />
+  </svg>
+);
+
+// 25 distinct falling rose petals
+const PETALS = Array.from({ length: 25 }).map((_, i) => ({
   id: i,
-  left: `${(i * 5 + (i * 7) % 7) % 94}%`,
-  duration: 6 + (i % 5) * 1.4,
-  delay: (i % 7) * 0.7,
-  size: 20 + (i % 4) * 6,
+  left: `${(i * 4 + (i * 7) % 9) % 96}%`,
+  duration: 6 + (i % 6) * 1.3,
+  delay: (i % 7) * 0.6,
+  size: 22 + (i % 5) * 6,
   color: i % 4 === 0 ? '#f43f5e' : i % 4 === 1 ? '#e11d48' : i % 4 === 2 ? '#fb7185' : '#fda4af',
-  sway: (i % 2 === 0 ? 1 : -1) * (25 + (i % 4) * 10)
+  sway: (i % 2 === 0 ? 1 : -1) * (30 + (i % 4) * 12)
 }));
+
+// Suggestions for Pragati's Confusion Resolver Wheel
+const CONFUSION_SOLUTIONS = [
+  { title: "☕ Take a 10-Minute Chai/Coffee Break", icon: Coffee, desc: "Relax your mind, sip something warm, and breathe deeply!" },
+  { title: "🎵 Listen to Your Favorite Song", icon: Headphones, desc: "Play that one song that instantly lifts your mood!" },
+  { title: "📚 Study 1 Topic for Just 20 Mins", icon: BookOpen, desc: "Don't overthink the whole syllabus — just focus on 20 mins!" },
+  { title: "🚶‍♀️ Take a Short 5-Minute Fresh Air Walk", icon: Footprints, desc: "Step outside, stretch your legs, and clear your thoughts." },
+  { title: "💧 Drink 1 Full Glass of Water & Smile", icon: Sun, desc: "Hydrate yourself! You're doing amazing, Pragati!" },
+  { title: "🎁 Treat Yourself to a Small Snack", icon: Gift, desc: "Grab your favorite chocolate or snack — you deserve it!" }
+];
+
+// Teddy Bear Motivational Quotes for Pragati
+const TEDDY_QUOTES = [
+  "Pragati, don't worry! You don't have to figure out everything today. Just take one small step at a time! 🧸❤️",
+  "Whenever you feel confused, remember: You are smarter, stronger, and far more capable than you think! 🌸✨",
+  "Sending you the warmest, squishiest Teddy Bear Hug! Everything is going to be completely okay! Hugs! 🤗🧸",
+  "Take a deep breath, Pragati! Confusion is just a sign that you're growing. Trust yourself! 💖🌟"
+];
 
 export default function PragatiSpecial() {
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(1);
   const [isPlayingMusic, setIsPlayingMusic] = useState(true);
+  const [showPetals, setShowPetals] = useState(true);
+
+  // Teddy Bear Interaction Modal State
+  const [showTeddyModal, setShowTeddyModal] = useState(false);
+  const [teddyQuoteIdx, setTeddyQuoteIdx] = useState(0);
+
+  // Confusion Resolver Wheel State
+  const [selectedSolution, setSelectedSolution] = useState(null);
+  const [isSpinning, setIsSpinning] = useState(false);
 
   const handleLike = () => {
     if (!isLiked) {
@@ -42,11 +121,28 @@ export default function PragatiSpecial() {
     }
   };
 
+  // Spin Pragati's Confusion Wheel
+  const spinConfusionWheel = () => {
+    setIsSpinning(true);
+    setSelectedSolution(null);
+    setTimeout(() => {
+      const randomIndex = Math.floor(Math.random() * CONFUSION_SOLUTIONS.length);
+      setSelectedSolution(CONFUSION_SOLUTIONS[randomIndex]);
+      setIsSpinning(false);
+    }, 1200);
+  };
+
+  // Trigger Teddy Bear Hug
+  const triggerTeddyHug = () => {
+    setTeddyQuoteIdx((prev) => (prev + 1) % TEDDY_QUOTES.length);
+    setShowTeddyModal(true);
+  };
+
   return (
-    <div className="relative min-h-screen w-full bg-slate-950 text-white flex flex-col items-center justify-between overflow-hidden select-none font-sans selection:bg-pink-500 selection:text-white">
+    <div className="relative min-h-screen w-full bg-slate-950 text-white flex flex-col items-center justify-between overflow-x-hidden select-none font-sans selection:bg-pink-500 selection:text-white pb-16">
       
-      {/* Falling Rose Petals Animation Layer */}
-      {PETALS.map((petal) => (
+      {/* FALLING ROSE PETALS ANIMATION LAYER */}
+      {showPetals && PETALS.map((petal) => (
         <motion.div
           key={petal.id}
           initial={{ y: -60, x: 0, rotate: 0, opacity: 0 }}
@@ -71,13 +167,13 @@ export default function PragatiSpecial() {
             width: `${petal.size}px`,
             height: `${petal.size}px`
           }}
-          className="pointer-events-none drop-shadow-[0_0_10px_rgba(244,63,94,0.65)]"
+          className="pointer-events-none drop-shadow-[0_0_10px_rgba(244,63,94,0.7)]"
         >
           <RosePetalSVG fill={petal.color} style={{ width: '100%', height: '100%' }} />
         </motion.div>
       ))}
 
-      {/* Background YouTube Short Audio Stream (Hidden Player) */}
+      {/* Hidden YouTube Short Audio Stream */}
       {isPlayingMusic && (
         <iframe
           className="hidden"
@@ -87,17 +183,52 @@ export default function PragatiSpecial() {
         />
       )}
 
-      {/* Floating Interactive Music Player Bar (Bottom-Right) */}
-      <div className="fixed bottom-6 right-6 z-50">
+      {/* FLOATING CUTE TEDDY BEAR COMPANION (Bottom-Left Corner) */}
+      <div className="fixed bottom-6 left-6 z-40">
         <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="bg-slate-900/95 backdrop-blur-2xl border-2 border-pink-500/60 p-3 rounded-2xl shadow-2xl flex items-center gap-3 text-white font-sans text-xs border-pink-500/50 drop-shadow-[0_0_20px_rgba(236,72,153,0.35)]"
+          whileHover={{ scale: 1.1, rotate: [0, -5, 5, 0] }}
+          whileTap={{ scale: 0.9 }}
+          onClick={triggerTeddyHug}
+          className="bg-slate-900/90 backdrop-blur-2xl border-2 border-pink-500/70 p-3.5 rounded-3xl shadow-2xl flex items-center gap-3 cursor-pointer group drop-shadow-[0_0_25px_rgba(236,72,153,0.4)]"
+        >
+          <div className="relative">
+            <TeddyBearSVG className="w-14 h-14 animate-bounce" />
+            <motion.div 
+              animate={{ scale: [1, 1.3, 1], opacity: [0.6, 1, 0.6] }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+              className="absolute -top-1 -right-1 text-pink-400"
+            >
+              <Heart className="w-4 h-4 fill-pink-500" />
+            </motion.div>
+          </div>
+
+          <div className="hidden sm:flex flex-col text-left">
+            <span className="text-xs font-bold text-pink-300 font-serif">Teddy Companion 🧸</span>
+            <span className="text-[10px] text-slate-300 font-mono">Click for a Warm Hug!</span>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* FLOATING MUSIC & ROSE PETAL TOGGLE BAR (Bottom-Right Corner) */}
+      <div className="fixed bottom-6 right-6 z-40 flex items-center gap-2">
+        <button
+          onClick={() => setShowPetals(!showPetals)}
+          className={`p-3 rounded-2xl border-2 font-mono text-xs flex items-center gap-2 cursor-pointer shadow-xl transition-all ${
+            showPetals 
+              ? 'bg-rose-950/90 text-rose-300 border-rose-500/80 shadow-rose-500/30' 
+              : 'bg-slate-900/90 text-slate-400 border-slate-800'
+          }`}
+          title="Toggle Falling Rose Petals"
+        >
+          <span>🌹 {showPetals ? 'Petals On' : 'Petals Off'}</span>
+        </button>
+
+        <motion.div
+          className="bg-slate-900/90 backdrop-blur-2xl border-2 border-pink-500/60 p-3 rounded-2xl shadow-2xl flex items-center gap-3 text-white font-sans text-xs border-pink-500/50 drop-shadow-[0_0_20px_rgba(236,72,153,0.35)]"
         >
           <button
             onClick={() => setIsPlayingMusic(!isPlayingMusic)}
-            className="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 via-rose-500 to-amber-500 flex items-center justify-center text-white shadow-lg cursor-pointer shrink-0 hover:scale-105 transition-transform"
+            className="w-9 h-9 rounded-xl bg-gradient-to-br from-pink-500 via-rose-500 to-amber-500 flex items-center justify-center text-white shadow-lg cursor-pointer shrink-0 hover:scale-105 transition-transform"
           >
             {isPlayingMusic ? (
               <Volume2 className="w-5 h-5 text-white animate-pulse" />
@@ -106,26 +237,69 @@ export default function PragatiSpecial() {
             )}
           </button>
           
-          <div className="flex flex-col pr-1">
+          <div className="hidden sm:flex flex-col pr-1">
             <div className="flex items-center gap-1.5 font-bold text-pink-300">
               <Music className="w-3.5 h-3.5 text-pink-400" />
-              <span>Special Dedicated Track</span>
-              {isPlayingMusic && (
-                <span className="flex items-center gap-0.5 ml-1">
-                  <span className="w-1 h-3 bg-pink-400 animate-pulse" />
-                  <span className="w-1 h-4 bg-rose-400 animate-pulse" style={{ animationDelay: '0.15s' }} />
-                  <span className="w-1 h-2 bg-amber-400 animate-pulse" style={{ animationDelay: '0.3s' }} />
-                </span>
-              )}
+              <span>Special Track</span>
             </div>
             <span className="text-[10px] text-slate-400 font-mono">
-              {isPlayingMusic ? 'Playing Audio from Shorts (8dTJ0BkKDzI)' : 'Audio Muted - Tap to Play'}
+              {isPlayingMusic ? 'Playing Audio' : 'Muted'}
             </span>
           </div>
         </motion.div>
       </div>
 
-      {/* Ambient Radial Background Glows */}
+      {/* TEDDY BEAR HUG & CHEER-UP MODAL */}
+      <AnimatePresence>
+        {showTeddyModal && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+          >
+            <motion.div 
+              initial={{ scale: 0.7, y: 30 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.7, opacity: 0 }}
+              className="bg-slate-900/95 border-2 border-pink-500 p-6 sm:p-8 rounded-3xl text-center shadow-2xl space-y-5 max-w-md w-full relative overflow-hidden backdrop-blur-xl"
+            >
+              <button
+                onClick={() => setShowTeddyModal(false)}
+                className="absolute top-4 right-4 p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="w-24 h-24 mx-auto relative">
+                <TeddyBearSVG className="w-24 h-24 animate-bounce" />
+                <div className="absolute inset-0 bg-pink-500/20 rounded-full blur-xl pointer-events-none" />
+              </div>
+
+              <div className="space-y-2">
+                <span className="text-xs font-mono font-bold uppercase text-pink-400 bg-pink-950 px-3 py-1 rounded-full border border-pink-800">
+                  TEDDY'S SPECIAL CHEER-UP 🧸
+                </span>
+                <h3 className="text-2xl font-serif font-black text-white">Warm Hug for Pragati! 🤗</h3>
+              </div>
+
+              <p className="text-sm text-slate-200 font-sans leading-relaxed bg-slate-950 p-4 rounded-2xl border border-slate-800 italic">
+                "{TEDDY_QUOTES[teddyQuoteIdx]}"
+              </p>
+
+              <button
+                onClick={triggerTeddyHug}
+                className="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-400 hover:to-rose-500 text-white font-black font-mono text-xs shadow-xl cursor-pointer transition-transform active:scale-95 flex items-center justify-center gap-2"
+              >
+                <Heart className="w-4 h-4 fill-white" />
+                <span>ANOTHER TEDDY HUG & QUOTE 🤗</span>
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Ambient Background Glows */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-pink-950/40 via-slate-950 to-black pointer-events-none" />
       
       <motion.div 
@@ -134,36 +308,15 @@ export default function PragatiSpecial() {
         className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-br from-pink-500/20 via-rose-500/15 to-transparent rounded-full blur-3xl pointer-events-none" 
       />
 
-      {/* Floating Animated Sparkle Particles */}
-      {[
-        { top: '10%', left: '12%', delay: 0 },
-        { top: '20%', left: '84%', delay: 1 },
-        { top: '75%', left: '8%', delay: 2 },
-        { top: '80%', left: '90%', delay: 0.5 },
-        { top: '45%', left: '5%', delay: 1.5 },
-        { top: '55%', left: '94%', delay: 2.5 },
-      ].map((p, i) => (
-        <motion.div
-          key={i}
-          initial={{ y: 0, opacity: 0.3 }}
-          animate={{ y: [-15, 15, -15], opacity: [0.3, 0.9, 0.3] }}
-          transition={{ duration: 4.5, repeat: Infinity, delay: p.delay, ease: "easeInOut" }}
-          style={{ top: p.top, left: p.left }}
-          className="absolute text-pink-400 pointer-events-none drop-shadow-[0_0_10px_#ec4899]"
-        >
-          <Sparkles className="w-5 h-5 fill-pink-400" />
-        </motion.div>
-      ))}
-
       {/* Bold Top Marquee Banner */}
       <div className="w-full bg-gradient-to-r from-pink-600 via-rose-500 to-pink-600 text-white font-extrabold text-xs sm:text-sm py-2.5 border-y border-pink-400/40 shadow-xl overflow-hidden font-sans uppercase tracking-widest flex items-center z-20">
         <marquee className="w-full tracking-widest font-black text-xs sm:text-sm" behavior="scroll" direction="left" scrollamount="7">
-          🌹 FALLING ROSE PETALS & MUSIC 🌹 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌟 BEST FRIENDS FOREVER 🌟 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌸 SPECIAL DEDICATION FOR PRAGATI 🌸 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 A TREASURED FRIENDSHIP THAT SHINES FOREVER 💖
+          🌹 FALLING ROSE PETALS & TEDDY BEAR 🧸 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌟 SPECIAL DEDICATION FOR PRAGATI 🌸 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 NO MORE CONFUSION — YOU GOT THIS! 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌟 BEST FRIENDS FOREVER 🌟
         </marquee>
       </div>
 
       {/* Main Content Area */}
-      <div className="relative w-full max-w-4xl px-4 py-10 flex flex-col items-center justify-center flex-1 z-10 space-y-10">
+      <div className="relative w-full max-w-4xl px-4 pt-8 flex flex-col items-center justify-center flex-1 z-10 space-y-10">
         
         {/* Title Header Badge */}
         <motion.div 
@@ -177,9 +330,12 @@ export default function PragatiSpecial() {
             <span>Special Friendship Dedicated Page</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-serif font-black bg-gradient-to-r from-pink-300 via-rose-300 to-amber-200 bg-clip-text text-transparent tracking-tight drop-shadow-md">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-black bg-gradient-to-r from-pink-300 via-rose-300 to-amber-200 bg-clip-text text-transparent tracking-tight drop-shadow-md">
             To My Dearest Friend, Pragati 🌸
           </h1>
+          <p className="text-xs sm:text-sm text-pink-200 font-mono">
+            A cute, attractive space created specially to clear all confusion & bring a big smile to your face! 🧸✨
+          </p>
         </motion.div>
 
         {/* Featured Circular Photo Frame of Pragati */}
@@ -189,21 +345,73 @@ export default function PragatiSpecial() {
           transition={{ duration: 0.7, delay: 0.2 }}
           className="relative group"
         >
-          {/* Pulsing Glowing Background Halo */}
-          <div className="absolute -inset-3 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 blur-xl opacity-60 group-hover:opacity-100 transition-opacity animate-pulse" />
+          {/* Pulsing Glowing Halo */}
+          <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 blur-xl opacity-70 group-hover:opacity-100 transition-opacity animate-pulse" />
           
-          <div className="relative w-48 h-48 sm:w-60 sm:h-60 rounded-full overflow-hidden border-4 border-pink-400/80 shadow-[0_0_40px_rgba(236,72,153,0.5)] bg-slate-900 flex items-center justify-center">
+          <div className="relative w-52 h-52 sm:w-64 sm:h-64 rounded-full overflow-hidden border-4 border-pink-400/80 shadow-[0_0_50px_rgba(236,72,153,0.6)] bg-slate-900 flex items-center justify-center">
             <img 
-              src="/images/pragati.png" 
+              src="/pragati.jpg" 
               alt="Pragati" 
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
           </div>
 
-          {/* Floating Heart Icon Accent */}
-          <div className="absolute -bottom-2 -right-2 p-3 rounded-full bg-gradient-to-br from-pink-500 to-rose-600 text-white shadow-xl border-2 border-white flex items-center justify-center animate-bounce" style={{ animationDuration: '2.5s' }}>
-            <Heart className="w-6 h-6 fill-white" />
+          {/* Floating Teddy Bear Accent Badge */}
+          <div 
+            onClick={triggerTeddyHug}
+            className="absolute -bottom-2 -right-2 p-2.5 rounded-full bg-gradient-to-br from-pink-500 to-rose-600 text-white shadow-2xl border-2 border-white flex items-center justify-center cursor-pointer hover:scale-110 transition-transform animate-bounce" 
+            style={{ animationDuration: '2.5s' }}
+            title="Click Teddy!"
+          >
+            <TeddyBearSVG className="w-8 h-8" />
           </div>
+        </motion.div>
+
+        {/* PRAGATI'S CONFUSION RESOLVER WIDGET ("WHAT SHOULD PRAGATI DO RIGHT NOW?") */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.25 }}
+          className="w-full max-w-3xl bg-slate-900/90 backdrop-blur-2xl p-6 sm:p-8 rounded-3xl border-2 border-pink-500/50 shadow-2xl relative overflow-hidden space-y-6 text-center"
+        >
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-pink-500/10 border border-pink-500/40 text-pink-300 text-xs font-mono font-bold uppercase">
+              <Compass className="w-4 h-4 text-pink-400 animate-spin" style={{ animationDuration: '10s' }} />
+              <span>Pragati's Confusion Resolver 🎯</span>
+            </div>
+            <h3 className="text-2xl font-serif font-black text-white">Feeling Confused, Pragati?</h3>
+            <p className="text-xs text-slate-300 font-mono">
+              Don't overthink! Click the Magic Button below and let Teddy pick the perfect next step for you! 🧸✨
+            </p>
+          </div>
+
+          {/* Solution Display Card */}
+          <AnimatePresence mode="wait">
+            {selectedSolution && (
+              <motion.div
+                key={selectedSolution.title}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                className="p-6 rounded-2xl bg-gradient-to-br from-pink-950/80 to-slate-950 border-2 border-pink-400 space-y-3 text-center shadow-xl relative overflow-hidden"
+              >
+                <div className="w-12 h-12 rounded-2xl bg-pink-500/20 text-pink-400 flex items-center justify-center mx-auto border border-pink-500/40">
+                  <selectedSolution.icon className="w-7 h-7" />
+                </div>
+                <h4 className="text-xl font-serif font-bold text-pink-200">{selectedSolution.title}</h4>
+                <p className="text-xs text-slate-300 font-sans">{selectedSolution.desc}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <button
+            onClick={spinConfusionWheel}
+            disabled={isSpinning}
+            className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-white font-black font-mono text-sm shadow-xl cursor-pointer transition-all active:scale-95 flex items-center justify-center gap-2 mx-auto disabled:opacity-50"
+          >
+            <RefreshCw className={`w-4 h-4 ${isSpinning ? 'animate-spin' : ''}`} />
+            <span>{isSpinning ? 'SPINNING THE MAGIC WHEEL...' : '✨ RESOLVE MY CONFUSION NOW! ✨'}</span>
+          </button>
         </motion.div>
 
         {/* Special Hindi Message Glassmorphism Card */}
@@ -294,9 +502,9 @@ export default function PragatiSpecial() {
       </div>
 
       {/* Bold Bottom Marquee Banner */}
-      <div className="w-full bg-gradient-to-r from-pink-600 via-rose-500 to-pink-600 text-white font-extrabold text-xs sm:text-sm py-2.5 border-t border-pink-400/40 shadow-xl overflow-hidden font-sans uppercase tracking-widest flex items-center z-20">
+      <div className="w-full bg-gradient-to-r from-pink-600 via-rose-500 to-pink-600 text-white font-extrabold text-xs sm:text-sm py-2.5 border-t border-pink-400/40 shadow-xl overflow-hidden font-sans uppercase tracking-widest flex items-center z-20 mt-10">
         <marquee className="w-full tracking-widest font-black text-xs sm:text-sm" behavior="scroll" direction="right" scrollamount="7">
-          🌸 SPECIAL DEDICATION FOR PRAGATI 🌸 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌟 BEST FRIENDS FOREVER 🌟 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 A TREASURED FRIENDSHIP THAT SHINES FOREVER 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌸 SPECIAL DEDICATION FOR PRAGATI 🌸
+          🌸 SPECIAL DEDICATION FOR PRAGATI 🌸 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🌟 BEST FRIENDS FOREVER 🌟 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 💖 A TREASURED FRIENDSHIP THAT SHINES FOREVER 💖 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🧸 TEDDY BEAR HUGS & ROSE PETALS 🌹
         </marquee>
       </div>
 
