@@ -17,6 +17,21 @@ function isYouTubeUrl(url) {
   return url.includes('youtube.com') || url.includes('youtu.be');
 }
 
+function getGoogleDriveEmbedUrl(url) {
+  if (!url) return '';
+  if (url.includes('/preview')) return url;
+  const match = url.match(/\/file\/d\/([^\/]+)/);
+  if (match && match[1]) {
+    return `https://drive.google.com/file/d/${match[1]}/preview`;
+  }
+  return url;
+}
+
+function isGoogleDriveUrl(url) {
+  if (!url) return false;
+  return url.includes('drive.google.com');
+}
+
 export default function VideoSurpriseModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [videoEnded, setVideoEnded] = useState(false);
@@ -250,7 +265,15 @@ export default function VideoSurpriseModal() {
 
               {/* Video Frame Container */}
               <div className="relative rounded-2xl overflow-hidden border-2 border-pink-400/80 bg-black aspect-video flex items-center justify-center shadow-2xl">
-                {isYouTubeUrl(activeVideoSrc) ? (
+                {isGoogleDriveUrl(activeVideoSrc) ? (
+                  <iframe
+                    className="w-full h-full border-none"
+                    src={getGoogleDriveEmbedUrl(activeVideoSrc)}
+                    title="Special Video Surprise"
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : isYouTubeUrl(activeVideoSrc) ? (
                   <iframe
                     className="w-full h-full border-none"
                     src={getYouTubeEmbedUrl(activeVideoSrc)}
