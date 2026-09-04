@@ -53,14 +53,14 @@ Thank you for being such a wonderful, sweet, and awesome person. Keep smiling, s
         <span>CLICK THIS BEFORE YOU LEAVE ❤️</span>
       </motion.button>
 
-      {/* Fullscreen Cinematic Experience Modal */}
-      <AnimatePresence>
-        {isOpen && createPortal(
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/90 backdrop-blur-xl p-3 sm:p-6 overflow-y-auto"
+      {/* Fullscreen Cinematic Experience Modal rendered directly onto document.body via Portal */}
+      {isOpen && createPortal(
+        <AnimatePresence>
+          <div
+            className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/90 backdrop-blur-xl p-3 sm:p-6 overflow-y-auto"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setIsOpen(false);
+            }}
           >
             {/* Ambient Stars & Floating Petals Overlay */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -86,11 +86,11 @@ Thank you for being such a wonderful, sweet, and awesome person. Keep smiling, s
 
             {/* GRAND LARGE LETTER CONTAINER */}
             <motion.div
-              initial={{ scale: 0.6, y: 50, rotateX: -10 }}
-              animate={{ scale: 1, y: 0, rotateX: 0 }}
-              exit={{ scale: 0.6, y: 50, opacity: 0 }}
+              initial={{ scale: 0.85, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.85, opacity: 0, y: 20 }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="bg-gradient-to-b from-slate-900 via-slate-950 to-pink-950/95 border-2 border-pink-400/80 p-6 sm:p-12 rounded-[2.5rem] shadow-[0_0_80px_rgba(244,63,94,0.35)] space-y-6 max-w-3xl sm:max-w-4xl w-full max-h-[92vh] overflow-y-auto relative backdrop-blur-2xl text-left border-t-4 border-t-pink-400"
+              className="bg-gradient-to-b from-slate-900 via-slate-950 to-pink-950/95 border-2 border-pink-400/80 p-6 sm:p-12 rounded-[2.5rem] shadow-[0_0_80px_rgba(244,63,94,0.35)] space-y-6 max-w-3xl sm:max-w-4xl w-full max-h-[85vh] sm:max-h-[90vh] my-auto overflow-y-auto relative backdrop-blur-2xl text-left border-t-4 border-t-pink-400 z-[100000]"
             >
               {/* Close Button */}
               <button
@@ -211,10 +211,10 @@ Thank you for being such a wonderful, sweet, and awesome person. Keep smiling, s
               </div>
 
             </motion.div>
-          </motion.div>,
-          document.body
-        )}
-      </AnimatePresence>
+          </div>
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   );
 }
