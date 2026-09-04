@@ -32,8 +32,7 @@ import {
   Send,
   AlertTriangle,
   X,
-  Wind,
-  ZapOff
+  Wind
 } from 'lucide-react';
 
 const WINTER_ARC_START = '2026-09-01';
@@ -105,70 +104,73 @@ const TASKS = [
   }
 ];
 
-// ATMOSPHERIC SMOKY & FOG ANIMATION OVERLAY COMPONENT
+// GPU-OPTIMIZED MOBILE & DESKTOP ATMOSPHERIC BACKGROUND OVERLAY
 function SmokyBackgroundOverlay() {
-  const smokeParticles = useMemo(() => {
-    return Array.from({ length: 14 }).map((_, i) => ({
-      id: i,
-      left: `${(i * 7 + 3) % 100}%`,
-      size: Math.floor(Math.random() * 120) + 80,
-      duration: Math.floor(Math.random() * 12) + 14,
-      delay: Math.floor(Math.random() * 8),
-      driftX: Math.floor(Math.random() * 80) - 40
-    }));
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
   }, []);
+
+  // Light particle count for mobile (3), desktop (8) to eliminate mobile GPU lag!
+  const smokeParticles = useMemo(() => {
+    const count = isMobile ? 3 : 8;
+    return Array.from({ length: count }).map((_, i) => ({
+      id: i,
+      left: `${(i * 25 + 10) % 90}%`,
+      size: isMobile ? 70 : 120,
+      duration: isMobile ? 18 : 22,
+      delay: i * 3
+    }));
+  }, [isMobile]);
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-      {/* Dark Ambient Radial Base */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-950/50 via-slate-950 to-slate-950" />
+      {/* Dark Ambient Gradient Base */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-950/40 via-slate-950 to-slate-950" />
 
-      {/* Layer 1: Giant Drifting Smoke Cloud Orbs */}
-      <motion.div
-        animate={{
-          x: [-60, 80, -40, -60],
-          y: [-40, 60, -80, -40],
-          scale: [1, 1.25, 0.95, 1],
-          rotate: [0, 90, 180, 360],
-          opacity: [0.25, 0.45, 0.3, 0.25]
-        }}
-        transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-gradient-to-br from-cyan-600/20 via-blue-900/15 to-transparent rounded-full blur-[140px]"
-      />
+      {/* GPU-Accelerated Subtle Light Smoke Glows */}
+      {!isMobile ? (
+        <>
+          <motion.div
+            animate={{
+              x: [-20, 30, -20],
+              y: [-20, 30, -20],
+              opacity: [0.2, 0.35, 0.2]
+            }}
+            transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ willChange: 'transform, opacity' }}
+            className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-br from-cyan-600/15 via-blue-900/10 to-transparent rounded-full blur-[100px]"
+          />
+          <motion.div
+            animate={{
+              x: [30, -20, 30],
+              y: [30, -20, 30],
+              opacity: [0.15, 0.3, 0.15]
+            }}
+            transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ willChange: 'transform, opacity' }}
+            className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tl from-slate-500/15 via-indigo-950/15 to-transparent rounded-full blur-[110px]"
+          />
+        </>
+      ) : (
+        // Mobile-Optimized Static Ambient Orbs (Zero GPU Load!)
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[350px] h-[350px] bg-cyan-900/15 rounded-full blur-[70px]" />
+      )}
 
-      <motion.div
-        animate={{
-          x: [80, -60, 40, 80],
-          y: [60, -40, 80, 60],
-          scale: [1.1, 0.9, 1.2, 1.1],
-          rotate: [360, 270, 90, 0],
-          opacity: [0.2, 0.4, 0.25, 0.2]
-        }}
-        transition={{ duration: 30, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[750px] h-[750px] bg-gradient-to-tl from-slate-500/20 via-indigo-950/25 to-transparent rounded-full blur-[150px]"
-      />
-
-      <motion.div
-        animate={{
-          x: [-30, 50, -30],
-          y: [-50, 30, -50],
-          scale: [0.95, 1.15, 0.95],
-          opacity: [0.15, 0.35, 0.15]
-        }}
-        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-2/3 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-gradient-to-r from-purple-900/15 via-cyan-950/20 to-transparent rounded-full blur-[130px]"
-      />
-
-      {/* Layer 2: Rising Smoke Particles / Mist Tendrils */}
+      {/* Lightweight Floating Particles */}
       {smokeParticles.map((p) => (
         <motion.div
           key={p.id}
-          initial={{ y: '110vh', x: 0, opacity: 0, scale: 0.6 }}
+          initial={{ y: '105vh', opacity: 0 }}
           animate={{
-            y: '-10vh',
-            x: [0, p.driftX, -p.driftX, 0],
-            opacity: [0, 0.35, 0.2, 0],
-            scale: [0.6, 1.3, 1.8, 2.2]
+            y: '-5vh',
+            opacity: [0, 0.25, 0.15, 0]
           }}
           transition={{
             duration: p.duration,
@@ -181,15 +183,12 @@ function SmokyBackgroundOverlay() {
             left: p.left,
             width: `${p.size}px`,
             height: `${p.size}px`,
-            background: 'radial-gradient(circle, rgba(148,163,184,0.18) 0%, rgba(6,182,212,0.08) 40%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(148,163,184,0.15) 0%, transparent 70%)',
             borderRadius: '50%',
-            filter: 'blur(35px)'
+            willChange: 'transform, opacity'
           }}
         />
       ))}
-
-      {/* Layer 3: Subtle Grid Pattern */}
-      <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:32px_32px] opacity-[0.03]" />
     </div>
   );
 }
@@ -221,7 +220,6 @@ export default function WinterArcTracker() {
   });
 
   // Saved Data State: { '2026-09-01': { ... }, '2026-09-02': { ... } }
-  // September 1 and September 2 are pre-populated as 100% completed!
   const [logs, setLogs] = useState(() => {
     const fullCompletedDay = {
       water: true,
@@ -582,7 +580,7 @@ export default function WinterArcTracker() {
   return (
     <div className="min-h-screen w-full bg-slate-950 text-slate-100 font-sans selection:bg-cyan-500 selection:text-slate-950 relative overflow-x-hidden pb-20">
       
-      {/* ATMOSPHERIC SMOKY & FOG BACKGROUND OVERLAY */}
+      {/* GPU-OPTIMIZED ATMOSPHERIC BACKGROUND */}
       <SmokyBackgroundOverlay />
 
       {/* 3 Times Daily Notification Toast */}
@@ -592,7 +590,7 @@ export default function WinterArcTracker() {
             initial={{ opacity: 0, y: -50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.9 }}
-            className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 backdrop-blur-md border-2 border-cyan-400 px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-cyan-200 font-mono text-xs"
+            className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 border-2 border-cyan-400 px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-cyan-200 font-mono text-xs"
           >
             <BellRing className="w-5 h-5 text-cyan-400 shrink-0 animate-bounce" />
             <span>📧 <strong>Email Notification Dispatched!</strong> Sent to <u>shivanshyadav87087@gmail.com</u></span>
@@ -607,7 +605,7 @@ export default function WinterArcTracker() {
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 backdrop-blur-md border-2 border-amber-500/80 px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-amber-300 font-mono text-xs"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 border-2 border-amber-500/80 px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-amber-300 font-mono text-xs"
           >
             <Lock className="w-5 h-5 text-amber-400 shrink-0 animate-pulse" />
             <span>🔒 Future/Past Locked! Tasks can ONLY be checked off on <strong>TODAY's date ({todayStr})</strong>!</span>
@@ -622,7 +620,7 @@ export default function WinterArcTracker() {
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 backdrop-blur-md border-2 border-rose-500/80 px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-rose-300 font-mono text-xs"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 border-2 border-rose-500/80 px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-rose-300 font-mono text-xs"
           >
             <ShieldCheck className="w-5 h-5 text-rose-400 shrink-0 animate-bounce" />
             <span>🔒 <strong>Irreversible Task Lock:</strong> Completed tasks CANNOT be unchecked or reversed!</span>
@@ -637,13 +635,13 @@ export default function WinterArcTracker() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           >
             <motion.div 
               initial={{ scale: 0.8, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.8, opacity: 0 }}
-              className="bg-slate-900/95 border-2 border-amber-500/80 p-6 sm:p-8 rounded-3xl text-left shadow-2xl space-y-6 max-w-md w-full relative overflow-hidden backdrop-blur-xl"
+              className="bg-slate-900 border-2 border-amber-500/80 p-6 sm:p-8 rounded-3xl text-left shadow-2xl space-y-6 max-w-md w-full relative overflow-hidden"
             >
               <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                 <div className="flex items-center gap-3">
@@ -710,7 +708,7 @@ export default function WinterArcTracker() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 pointer-events-auto flex items-center justify-center bg-black/70 backdrop-blur-md p-4"
+            className="fixed inset-0 z-50 pointer-events-auto flex items-center justify-center bg-black/80 p-4"
           >
             <motion.div 
               initial={{ scale: 0.5, y: 30 }}
@@ -758,12 +756,13 @@ export default function WinterArcTracker() {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="bg-slate-900/80 backdrop-blur-xl border-2 border-cyan-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden group hover:border-cyan-400/80 transition-colors"
+          className="bg-slate-900/90 border-2 border-cyan-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden group hover:border-cyan-400/80 transition-colors"
         >
-          {/* COOL ANIMATION 1: Sweeping Light Beam Shimmer */}
+          {/* Light Beam Shimmer */}
           <motion.div 
             animate={{ x: ['-100%', '200%'] }}
             transition={{ duration: 5, repeat: Infinity, repeatDelay: 4, ease: 'easeInOut' }}
+            style={{ willChange: 'transform' }}
             className="absolute top-0 bottom-0 w-32 bg-gradient-to-r from-transparent via-cyan-400/15 to-transparent skew-x-12 pointer-events-none"
           />
 
@@ -776,7 +775,7 @@ export default function WinterArcTracker() {
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold uppercase tracking-wider shadow-sm">
-                  <Wind className="w-3.5 h-3.5 text-cyan-400 animate-spin" style={{ animationDuration: '8s' }} />
+                  <Wind className="w-3.5 h-3.5 text-cyan-400" />
                   <span>4-Month Discipline Engine</span>
                 </div>
 
@@ -789,7 +788,7 @@ export default function WinterArcTracker() {
                       : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
                   }`}
                 >
-                  <Clock className={`w-3.5 h-3.5 ${remindersActive ? 'text-emerald-400 animate-spin' : 'text-slate-500'}`} style={{ animationDuration: '10s' }} />
+                  <Clock className="w-3.5 h-3.5 text-emerald-400" />
                   <span>{remindersActive ? '🔔 3x Daily Reminders (8 AM, 2 PM, 9 PM)' : '🔕 Reminders Off'}</span>
                 </button>
 
@@ -817,22 +816,14 @@ export default function WinterArcTracker() {
               </div>
             </div>
 
-            {/* COOL ANIMATION 2: Pulsing Fire Aura Streak Badge */}
+            {/* Streak Badge */}
             <motion.div 
-              whileHover={{ scale: 1.05 }}
+              whileHover={{ scale: 1.03 }}
               className="flex items-center gap-4 bg-slate-950/90 p-4 rounded-2xl border border-slate-800 shrink-0 shadow-lg relative overflow-hidden"
             >
               <div className="flex items-center gap-3">
-                <div className="relative">
-                  {/* Fire Pulse Aura */}
-                  <motion.div 
-                    animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.7, 0.3] }}
-                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute inset-0 bg-amber-500 rounded-xl blur-md"
-                  />
-                  <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 relative z-10 shadow-lg">
-                    <Flame className="w-6 h-6 animate-bounce" style={{ animationDuration: '2s' }} />
-                  </div>
+                <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 shadow-lg">
+                  <Flame className="w-6 h-6" />
                 </div>
 
                 <div>
@@ -867,7 +858,8 @@ export default function WinterArcTracker() {
               <motion.div 
                 initial={{ width: 0 }}
                 animate={{ width: `${Math.min(100, Math.max(0, (daysElapsed / totalSeasonDays) * 100))}%` }}
-                transition={{ duration: 1, ease: 'easeOut' }}
+                transition={{ duration: 0.8, ease: 'easeOut' }}
+                style={{ willChange: 'width' }}
                 className="h-full bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 rounded-full shadow-[0_0_12px_rgba(6,182,212,0.6)]"
               />
             </div>
@@ -875,8 +867,8 @@ export default function WinterArcTracker() {
 
         </motion.div>
 
-        {/* Navigation Tabs with Smooth Animated Pill */}
-        <div className="flex flex-wrap items-center justify-between bg-slate-900/70 backdrop-blur-md p-1.5 rounded-2xl border border-slate-800 font-mono text-xs gap-2">
+        {/* Navigation Tabs */}
+        <div className="flex flex-wrap items-center justify-between bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 font-mono text-xs gap-2">
           <div className="flex items-center gap-1 flex-wrap">
             {[
               { id: 'daily', label: 'Daily Checklist', icon: CheckCircle2 },
@@ -898,7 +890,7 @@ export default function WinterArcTracker() {
                   {isActive && (
                     <motion.div
                       layoutId="activeTabPill"
-                      transition={{ type: 'spring', duration: 0.5, bounce: 0.2 }}
+                      transition={{ type: 'spring', duration: 0.4 }}
                       className="absolute inset-0 bg-cyan-400 rounded-xl shadow-lg shadow-cyan-400/30"
                     />
                   )}
@@ -934,7 +926,7 @@ export default function WinterArcTracker() {
             className="space-y-6"
           >
             {/* Interactive Date Navigation Bar (DISABLED FOR FUTURE DATES!) */}
-            <div className="flex items-center justify-between bg-slate-900/80 backdrop-blur-md p-4 rounded-2xl border-2 border-slate-800 shadow-xl">
+            <div className="flex items-center justify-between bg-slate-900/90 p-4 rounded-2xl border-2 border-slate-800 shadow-xl">
               <button
                 onClick={() => changeDateByDays(-1)}
                 disabled={selectedDate <= WINTER_ARC_START}
@@ -984,7 +976,7 @@ export default function WinterArcTracker() {
 
             {/* Locked Notice Banner if not Today */}
             {!isTodaySelected && (
-              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between text-xs font-mono text-amber-300 backdrop-blur-md">
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between text-xs font-mono text-amber-300">
                 <div className="flex items-center gap-2">
                   <Lock className="w-5 h-5 text-amber-400 shrink-0" />
                   <span>
@@ -1000,8 +992,8 @@ export default function WinterArcTracker() {
               </div>
             )}
 
-            {/* COOL ANIMATION 3: Animated Circular Progress Gauge with Pulse Ripple */}
-            <div className="p-6 rounded-3xl bg-gradient-to-r from-slate-900/90 via-slate-900/80 to-cyan-950/50 backdrop-blur-xl border-2 border-cyan-500/30 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl relative overflow-hidden">
+            {/* Circular Progress Gauge */}
+            <div className="p-6 rounded-3xl bg-gradient-to-r from-slate-900/95 via-slate-900/90 to-cyan-950/60 border-2 border-cyan-500/30 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl relative overflow-hidden">
               <div className="space-y-1 text-center sm:text-left">
                 <span className="text-xs font-mono text-slate-400 block font-bold uppercase tracking-wider">Daily Discipline Completion</span>
                 <div className="flex items-baseline justify-center sm:justify-start gap-2">
@@ -1015,80 +1007,61 @@ export default function WinterArcTracker() {
                 </p>
               </div>
 
-              {/* Circular Gauge SVG with Pulse Ripple */}
-              <div className="relative w-28 h-28 flex items-center justify-center shrink-0">
-                {dailyProgressPercent === 100 && (
-                  <motion.div 
-                    animate={{ scale: [1, 1.4, 1], opacity: [0.5, 0, 0.5] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                    className="absolute inset-0 rounded-full bg-cyan-400/20 blur-md"
-                  />
-                )}
-
-                <svg className="w-28 h-28 transform -rotate-90">
+              {/* Circular Gauge SVG */}
+              <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
+                <svg className="w-24 h-24 transform -rotate-90">
                   <circle
-                    cx="56"
-                    cy="56"
-                    r="44"
+                    cx="48"
+                    cy="48"
+                    r="38"
                     stroke="#1e293b"
-                    strokeWidth="9"
+                    strokeWidth="8"
                     fill="transparent"
                   />
                   <circle
-                    cx="56"
-                    cy="56"
-                    r="44"
+                    cx="48"
+                    cy="48"
+                    r="38"
                     stroke="#06b6d4"
-                    strokeWidth="9"
+                    strokeWidth="8"
                     fill="transparent"
-                    strokeDasharray={2 * Math.PI * 44}
-                    strokeDashoffset={(2 * Math.PI * 44) * (1 - dailyProgressPercent / 100)}
+                    strokeDasharray={2 * Math.PI * 38}
+                    strokeDashoffset={(2 * Math.PI * 38) * (1 - dailyProgressPercent / 100)}
                     strokeLinecap="round"
-                    className="transition-all duration-700 ease-out"
+                    className="transition-all duration-500 ease-out"
                   />
                 </svg>
-                <span className="absolute font-mono font-black text-base text-cyan-300">
+                <span className="absolute font-mono font-black text-sm text-cyan-300">
                   {dailyProgressPercent}%
                 </span>
               </div>
             </div>
 
-            {/* COOL ANIMATION 4: 3D Tilt & Neon Glow Hover Cards */}
+            {/* Task Checklist Cards */}
             <div className="space-y-3">
               {TASKS.map((task) => {
                 const IconComponent = task.icon;
                 const isChecked = !!selectedDayLog[task.id];
 
                 return (
-                  <motion.div
+                  <div
                     key={task.id}
-                    whileHover={isTodaySelected && !isChecked ? { scale: 1.015, y: -2 } : {}}
-                    whileTap={isTodaySelected && !isChecked ? { scale: 0.98 } : {}}
                     onClick={() => handleTaskClick(task)}
-                    className={`p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-center justify-between gap-4 backdrop-blur-md relative overflow-hidden group ${
+                    className={`p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-center justify-between gap-4 relative overflow-hidden group ${
                       isChecked
                         ? 'bg-slate-900/90 border-cyan-400/80 shadow-lg shadow-cyan-500/15 cursor-not-allowed'
                         : isTodaySelected 
-                          ? 'bg-slate-900/60 border-slate-800 hover:border-cyan-400/70 hover:shadow-[0_0_20px_rgba(6,182,212,0.2)] cursor-pointer' 
+                          ? 'bg-slate-900/80 border-slate-800 hover:border-cyan-400/70 hover:shadow-[0_0_15px_rgba(6,182,212,0.15)] cursor-pointer' 
                           : 'bg-slate-900/50 border-slate-800 cursor-not-allowed opacity-80'
                     }`}
                   >
-                    {/* Checked Sparkle Aura */}
-                    {isChecked && (
-                      <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-cyan-500/10 to-transparent pointer-events-none" />
-                    )}
-
                     <div className="flex items-center gap-4 relative z-10">
-                      {/* Interactive Checkbox */}
+                      {/* Checkbox */}
                       <button className="shrink-0 transition-transform active:scale-90">
                         {isChecked ? (
-                          <motion.div 
-                            initial={{ scale: 0.5 }}
-                            animate={{ scale: 1 }}
-                            className="w-8 h-8 rounded-xl bg-cyan-400 text-slate-950 flex items-center justify-center shadow-lg shadow-cyan-400/40 font-bold"
-                          >
+                          <div className="w-8 h-8 rounded-xl bg-cyan-400 text-slate-950 flex items-center justify-center shadow-lg shadow-cyan-400/40 font-bold">
                             <Check className="w-5 h-5 stroke-[3]" />
-                          </motion.div>
+                          </div>
                         ) : isTodaySelected ? (
                           <Circle className="w-8 h-8 text-slate-600 group-hover:text-cyan-400 transition-colors" />
                         ) : (
@@ -1097,7 +1070,7 @@ export default function WinterArcTracker() {
                       </button>
 
                       {/* Icon */}
-                      <div className={`p-3 rounded-xl ${task.bgColor} border shrink-0 transition-transform group-hover:scale-110`}>
+                      <div className={`p-3 rounded-xl ${task.bgColor} border shrink-0 transition-transform group-hover:scale-105`}>
                         <IconComponent className={`w-6 h-6 ${task.color}`} />
                       </div>
 
@@ -1114,7 +1087,7 @@ export default function WinterArcTracker() {
                     <div className="shrink-0 relative z-10">
                       <span className={`text-xs font-mono px-3 py-1 rounded-full font-bold border transition-all ${
                         isChecked 
-                          ? 'bg-cyan-950 text-cyan-300 border-cyan-700 shadow-md shadow-cyan-500/10' 
+                          ? 'bg-cyan-950 text-cyan-300 border-cyan-700' 
                           : isTodaySelected 
                             ? 'bg-slate-950 text-slate-500 border-slate-800 group-hover:border-cyan-500/40 group-hover:text-cyan-300'
                             : 'bg-slate-950 text-amber-500 border-amber-900/40'
@@ -1122,7 +1095,7 @@ export default function WinterArcTracker() {
                         {isChecked ? 'DONE ✓ (LOCKED 🔒)' : isTodaySelected ? 'PENDING' : 'LOCKED 🔒'}
                       </span>
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>
@@ -1134,7 +1107,7 @@ export default function WinterArcTracker() {
           <motion.div 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-slate-900/80 backdrop-blur-xl p-6 sm:p-8 rounded-3xl border-2 border-slate-800 space-y-6 shadow-2xl"
+            className="bg-slate-900/90 p-6 sm:p-8 rounded-3xl border-2 border-slate-800 space-y-6 shadow-2xl"
           >
             {/* Month Header & Selector Buttons */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
@@ -1176,7 +1149,7 @@ export default function WinterArcTracker() {
 
             {/* Calendar Grid Cells */}
             <div className="grid grid-cols-7 gap-2">
-              {/* Empty leading padding slots for calendar alignment */}
+              {/* Empty padding slots */}
               {Array.from({ length: currentMonthData.startingDayOfWeek }).map((_, i) => (
                 <div key={`empty-${i}`} className="h-16 sm:h-20 rounded-2xl bg-slate-950/40 border border-slate-900" />
               ))}
@@ -1186,10 +1159,8 @@ export default function WinterArcTracker() {
                 const isSelected = dayItem.dateKey === selectedDate;
 
                 return (
-                  <motion.button
+                  <button
                     key={dayItem.dateKey}
-                    whileHover={!dayItem.isFuture ? { scale: 1.06, y: -2 } : {}}
-                    whileTap={!dayItem.isFuture ? { scale: 0.95 } : {}}
                     onClick={() => {
                       if (!dayItem.isFuture) {
                         setSelectedDate(dayItem.dateKey);
@@ -1216,7 +1187,7 @@ export default function WinterArcTracker() {
                         {dayItem.dayNum}
                       </span>
                       {dayItem.isToday && (
-                        <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+                        <span className="w-2 h-2 rounded-full bg-cyan-400" />
                       )}
                     </div>
 
@@ -1224,7 +1195,7 @@ export default function WinterArcTracker() {
                     {dayItem.isFuture ? (
                       <Lock className="w-4 h-4 text-slate-700" />
                     ) : dayItem.isPerfect ? (
-                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/40 animate-pulse">
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/40 font-bold">
                         <Check className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />
                       </div>
                     ) : dayItem.count > 0 ? (
@@ -1237,7 +1208,7 @@ export default function WinterArcTracker() {
                     <span className="text-[9px] text-slate-500 font-sans truncate">
                       {dayItem.isPerfect ? 'COMPLETE ✓' : dayItem.isFuture ? 'LOCKED' : `${dayItem.count}/7`}
                     </span>
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
@@ -1272,7 +1243,7 @@ export default function WinterArcTracker() {
             animate={{ opacity: 1, y: 0 }}
             className="space-y-6"
           >
-            <div className="bg-slate-900/80 backdrop-blur-xl p-6 sm:p-8 rounded-3xl border-2 border-slate-800 space-y-6 shadow-2xl">
+            <div className="bg-slate-900/90 p-6 sm:p-8 rounded-3xl border-2 border-slate-800 space-y-6 shadow-2xl">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
                 <div>
                   <h3 className="font-serif font-black text-2xl text-white flex items-center gap-2">
@@ -1313,11 +1284,9 @@ export default function WinterArcTracker() {
 
                       {/* Bar Column */}
                       <div className="w-full max-w-[28px] bg-slate-950 rounded-t-xl overflow-hidden h-full flex items-end p-0.5 border border-slate-800">
-                        <motion.div 
-                          initial={{ height: 0 }}
-                          animate={{ height: `${Math.max(8, item.percent)}%` }}
-                          transition={{ duration: 0.6, ease: 'easeOut' }}
-                          className={`w-full rounded-t-lg transition-all ${
+                        <div 
+                          style={{ height: `${Math.max(8, item.percent)}%` }}
+                          className={`w-full rounded-t-lg transition-all duration-500 ${
                             item.percent === 100 
                               ? 'bg-gradient-to-t from-cyan-600 to-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.6)]' 
                               : item.percent > 0 
@@ -1356,7 +1325,7 @@ export default function WinterArcTracker() {
               <motion.div 
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
-                className={`p-6 sm:p-8 rounded-3xl border-2 shadow-2xl space-y-4 relative overflow-hidden backdrop-blur-xl ${graphAppreciation.color}`}
+                className={`p-6 sm:p-8 rounded-3xl border-2 shadow-2xl space-y-4 relative overflow-hidden ${graphAppreciation.color}`}
               >
                 <div className="flex items-center justify-between flex-wrap gap-3">
                   <div className="flex items-center gap-2">
@@ -1389,41 +1358,32 @@ export default function WinterArcTracker() {
             animate={{ opacity: 1, y: 0 }}
             className="grid grid-cols-1 sm:grid-cols-2 gap-4"
           >
-            <motion.div 
-              whileHover={{ scale: 1.02 }}
-              className="p-6 rounded-3xl bg-slate-900/80 backdrop-blur-md border-2 border-slate-800 space-y-3 shadow-xl hover:border-amber-500/50 transition-colors"
-            >
+            <div className="p-6 rounded-3xl bg-slate-900/90 border-2 border-slate-800 space-y-3 shadow-xl hover:border-amber-500/50 transition-colors">
               <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
-                <Flame className="w-6 h-6 animate-pulse" />
+                <Flame className="w-6 h-6" />
               </div>
               <span className="text-xs font-mono text-slate-400 block font-bold uppercase">Longest Streak</span>
               <span className="text-3xl font-black text-white font-serif">{stats.maxStreak} Days</span>
               <p className="text-xs text-slate-400">Highest consecutive 100% completion streak achieved during Winter Arc.</p>
-            </motion.div>
+            </div>
 
-            <motion.div 
-              whileHover={{ scale: 1.02 }}
-              className="p-6 rounded-3xl bg-slate-900/80 backdrop-blur-md border-2 border-slate-800 space-y-3 shadow-xl hover:border-cyan-500/50 transition-colors"
-            >
+            <div className="p-6 rounded-3xl bg-slate-900/90 border-2 border-slate-800 space-y-3 shadow-xl hover:border-cyan-500/50 transition-colors">
               <div className="w-10 h-10 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold">
-                <Award className="w-6 h-6 animate-pulse" />
+                <Award className="w-6 h-6" />
               </div>
               <span className="text-xs font-mono text-slate-400 block font-bold uppercase">Perfect Days</span>
               <span className="text-3xl font-black text-cyan-400 font-serif">{stats.perfectDaysCount} Days</span>
               <p className="text-xs text-slate-400">Days where all 7 discipline tasks were checked off completely.</p>
-            </motion.div>
+            </div>
 
-            <motion.div 
-              whileHover={{ scale: 1.01 }}
-              className="p-6 rounded-3xl bg-slate-900/80 backdrop-blur-md border-2 border-slate-800 space-y-3 sm:col-span-2 shadow-xl hover:border-purple-500/50 transition-colors"
-            >
+            <div className="p-6 rounded-3xl bg-slate-900/90 border-2 border-slate-800 space-y-3 sm:col-span-2 shadow-xl hover:border-purple-500/50 transition-colors">
               <div className="w-10 h-10 rounded-2xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold">
-                <TrendingUp className="w-6 h-6 animate-pulse" />
+                <TrendingUp className="w-6 h-6" />
               </div>
               <span className="text-xs font-mono text-slate-400 block font-bold uppercase">Total Tasks Mastered</span>
               <span className="text-3xl font-black text-white font-serif">{stats.totalCompletedTasks} Completed Reps</span>
               <p className="text-xs text-slate-400">Total individual habits logged across Hydration, Clean Nutrition, DSA, Code Practice, Sleep, No Fap, and No Porn.</p>
-            </motion.div>
+            </div>
           </motion.div>
         )}
 
