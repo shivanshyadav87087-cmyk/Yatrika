@@ -14,7 +14,7 @@ export default function MainLockScreen({ onUnlockSuccess }) {
   const handleUnlockSubmit = (e) => {
     e.preventDefault();
     const cleaned = codeInput.trim().toUpperCase();
-    if (cleaned === CONFIG.MAIN_SECRET_CODE || cleaned === 'KUCHUPUCHU' || cleaned === 'KUCHU PUCHU') {
+    if (cleaned === CONFIG.MAIN_SECRET_CODE || cleaned === 'PRAGATI') {
       setErrorMessage('');
       if (onUnlockSuccess) onUnlockSuccess();
     } else {

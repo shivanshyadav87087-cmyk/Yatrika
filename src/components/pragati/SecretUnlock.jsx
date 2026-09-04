@@ -11,7 +11,7 @@ export default function SecretUnlock({ onTriggerEasterEgg }) {
   const handleUnlock = (e) => {
     e.preventDefault();
     const cleaned = passwordInput.trim().toLowerCase();
-    if (cleaned === CONFIG.SECRET_PASSWORD.toLowerCase() || cleaned === 'kuchupuchu' || cleaned === 'pragati' || cleaned === 'chai') {
+    if (cleaned === CONFIG.SECRET_PASSWORD.toLowerCase() || cleaned === 'pragati') {
       setIsUnlocked(true);
       setErrorMessage('');
       if (onTriggerEasterEgg) onTriggerEasterEgg('secret_password');

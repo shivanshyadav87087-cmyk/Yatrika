@@ -224,7 +224,7 @@ export default function PragatiSpecial() {
     setPlayMaanGyiMusic(false);
   };
 
-  // Unlock Site Handler with KUCHUPUCHU code
+  // Unlock Site Handler with PRAGATI code
   const handleUnlockSite = () => {
     setIsSiteUnlocked(true);
     try {
