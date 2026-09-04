@@ -5,6 +5,7 @@ import { CONFIG } from './data';
 
 export default function ScratchPhotoFrame({ 
   onScratchReveal, 
+  onCoverCard,
   onTriggerEasterEgg, 
   flyingHearts = [] 
 }) {
@@ -33,10 +34,11 @@ export default function ScratchPhotoFrame({
     }
   };
 
-  // Re-scratch Card Action
+  // Re-scratch Card Action (Cover Card)
   const resetScratchCard = (e) => {
     e.stopPropagation();
     setIsScratched(false);
+    if (onCoverCard) onCoverCard(); // Stops music when covered!
   };
 
   return (

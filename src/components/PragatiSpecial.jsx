@@ -115,9 +115,14 @@ export default function PragatiSpecial() {
 
   // AUTOMATIC MUSIC PLAYBACK & SPARKLE BLAST ON SCRATCH REVEAL
   const handleScratchReveal = () => {
-    setIsPlayingMusic(true); // Automatically starts song!
+    setIsPlayingMusic(true); // Automatically starts song when revealed!
     setSparkleBlastActive(true); // Triggers sparkle blast explosion!
     setTimeout(() => setSparkleBlastActive(false), 3500);
+  };
+
+  // STOP MUSIC WHEN CARD IS COVERED AGAIN
+  const handleCoverCard = () => {
+    setIsPlayingMusic(false); // Automatically stops song when covered!
   };
 
   const handleLike = () => {
@@ -228,6 +233,7 @@ export default function PragatiSpecial() {
         {/* FEATURE 10: SCRATCH PHOTO FRAME WITH AUTOMATIC SONG PLAYBACK */}
         <ScratchPhotoFrame 
           onScratchReveal={handleScratchReveal} 
+          onCoverCard={handleCoverCard}
           onTriggerEasterEgg={triggerEasterEgg} 
           flyingHearts={flyingPhotoHearts} 
         />
