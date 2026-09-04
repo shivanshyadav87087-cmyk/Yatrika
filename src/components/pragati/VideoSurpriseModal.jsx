@@ -11,7 +11,7 @@ export default function VideoSurpriseModal() {
   const [customVideoUrl, setCustomVideoUrl] = useState(null);
   const [customWebUrl, setCustomWebUrl] = useState(() => {
     try {
-      return localStorage.getItem('pragati_video_web_url') || '';
+      return localStorage.getItem('pragati_video_web_url') || localStorage.getItem('pragati_video_data_url') || '';
     } catch {
       return '';
     }
@@ -21,16 +21,32 @@ export default function VideoSurpriseModal() {
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [webUrlInput, setWebUrlInput] = useState('');
 
-  const fileInputRef = useRef(null);
+  const cardFileInputRef = useRef(null);
+  const modalFileInputRef = useRef(null);
 
-  // Load persistent video from IndexedDB on component mount
+  // Load persistent video from IndexedDB & localStorage on mount
   useEffect(() => {
     let createdBlobUrl = null;
     async function loadStoredVideo() {
-      const blob = await getSavedVideoBlob();
-      if (blob) {
-        createdBlobUrl = URL.createObjectURL(blob);
-        setCustomVideoUrl(createdBlobUrl);
+      try {
+        const blob = await getSavedVideoBlob();
+        if (blob) {
+          createdBlobUrl = URL.createObjectURL(blob);
+          setCustomVideoUrl(createdBlobUrl);
+          return;
+        }
+      } catch (err) {
+        console.error('IndexedDB load error:', err);
+      }
+
+      // Fallback to Data URL in localStorage if available
+      try {
+        const storedDataUrl = localStorage.getItem('pragati_video_data_url');
+        if (storedDataUrl) {
+          setCustomWebUrl(storedDataUrl);
+        }
+      } catch (err) {
+        console.error(err);
       }
     }
     loadStoredVideo();
@@ -39,35 +55,45 @@ export default function VideoSurpriseModal() {
     };
   }, []);
 
-  // Handle local video file upload (Saved in IndexedDB for all time!)
+  // Handle local video file upload (Saved for all time!)
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    if (!file.type.startsWith('video/')) {
-      setStatusMessage('Please select a valid video file (MP4, MOV, WEBM)!');
-      return;
-    }
 
     setIsUploading(true);
     setStatusMessage('Saving video to memory... ⏳');
 
     try {
-      const saved = await saveVideoBlob(file);
-      if (saved) {
-        if (customVideoUrl && customVideoUrl.startsWith('blob:')) {
-          URL.revokeObjectURL(customVideoUrl);
-        }
-        const newUrl = URL.createObjectURL(file);
-        setCustomVideoUrl(newUrl);
-        setStatusMessage('Video saved & set for all time! 💖');
-        setTimeout(() => setStatusMessage(''), 4000);
-      } else {
-        setStatusMessage('Failed to save video. Try a smaller file!');
+      // 1. Create immediate Object URL for instant playback
+      if (customVideoUrl && customVideoUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(customVideoUrl);
       }
+      const newBlobUrl = URL.createObjectURL(file);
+      setCustomVideoUrl(newBlobUrl);
+
+      // 2. Save in IndexedDB
+      await saveVideoBlob(file);
+
+      // 3. Save as Data URL in localStorage for small/medium videos as backup
+      if (file.size < 35 * 1024 * 1024) {
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            if (evt.target?.result) {
+              localStorage.setItem('pragati_video_data_url', evt.target.result);
+            }
+          } catch (e) {
+            console.warn('LocalStorage data URL storage skipped (file too large for localStorage quota).');
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+
+      setStatusMessage('Video saved & set for all time! 💖');
+      setTimeout(() => setStatusMessage(''), 4500);
     } catch (err) {
-      console.error(err);
-      setStatusMessage('Error uploading video.');
+      console.error('Upload error:', err);
+      setStatusMessage('Error uploading video file.');
     } finally {
       setIsUploading(false);
     }
@@ -93,10 +119,11 @@ export default function VideoSurpriseModal() {
 
   // Handle Video Reset to Default
   const handleResetVideo = async (e) => {
-    e.stopPropagation();
+    if (e) e.stopPropagation();
     await removeSavedVideoBlob();
     try {
       localStorage.removeItem('pragati_video_web_url');
+      localStorage.removeItem('pragati_video_data_url');
     } catch (e) {
       console.error(e);
     }
@@ -109,17 +136,25 @@ export default function VideoSurpriseModal() {
     setTimeout(() => setStatusMessage(''), 3000);
   };
 
-  // Compute active video source (Uploaded blob -> Saved Web URL -> Default config)
+  // Compute active video source (Uploaded blob -> Saved Data/Web URL -> Default config)
   const activeVideoSrc = customVideoUrl || customWebUrl || CONFIG.VIDEO_SRC;
   const hasCustomVideo = Boolean(customVideoUrl || customWebUrl);
+
+  const triggerFilePick = () => {
+    if (modalFileInputRef.current) {
+      modalFileInputRef.current.click();
+    } else if (cardFileInputRef.current) {
+      cardFileInputRef.current.click();
+    }
+  };
 
   return (
     <div className="w-full max-w-3xl bg-slate-900/90 backdrop-blur-2xl p-6 sm:p-8 rounded-3xl border-2 border-pink-500/50 shadow-2xl space-y-5 text-center">
       
-      {/* Hidden File Input */}
+      {/* Hidden File Input for Outer Card */}
       <input
         type="file"
-        ref={fileInputRef}
+        ref={cardFileInputRef}
         onChange={handleFileUpload}
         accept="video/*"
         className="hidden"
@@ -169,13 +204,13 @@ export default function VideoSurpriseModal() {
           <button
             onClick={(e) => {
               e.stopPropagation();
-              fileInputRef.current?.click();
+              triggerFilePick();
             }}
             disabled={isUploading}
-            className="px-4 py-2 rounded-2xl bg-pink-600 hover:bg-pink-500 text-white font-bold shadow-lg cursor-pointer transition-all flex items-center gap-2 active:scale-95 border border-pink-400/40"
+            className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-bold shadow-lg cursor-pointer transition-all flex items-center gap-2 active:scale-95 border border-pink-400/40"
           >
             {isUploading ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <Upload className="w-4 h-4 text-amber-200" />}
-            <span>{isUploading ? 'Uploading Video...' : '📹 Upload Video File'}</span>
+            <span>{isUploading ? 'Uploading Video...' : '📹 UPLOAD VIDEO FILE'}</span>
           </button>
 
           <button
@@ -183,7 +218,7 @@ export default function VideoSurpriseModal() {
               e.stopPropagation();
               setShowUrlInput(!showUrlInput);
             }}
-            className="px-4 py-2 rounded-2xl bg-slate-800 hover:bg-slate-700 text-pink-300 font-bold shadow-md cursor-pointer transition-all flex items-center gap-1.5 border border-pink-500/30"
+            className="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-pink-300 font-bold shadow-md cursor-pointer transition-all flex items-center gap-1.5 border border-pink-500/30"
           >
             <Link className="w-4 h-4 text-pink-400" />
             <span>Paste Link</span>
@@ -192,7 +227,7 @@ export default function VideoSurpriseModal() {
           {hasCustomVideo && (
             <button
               onClick={handleResetVideo}
-              className="px-3 py-2 rounded-2xl bg-rose-950/80 hover:bg-rose-900 text-rose-300 font-bold shadow-md cursor-pointer transition-all flex items-center gap-1.5 border border-rose-500/40"
+              className="px-3.5 py-2.5 rounded-2xl bg-rose-950/80 hover:bg-rose-900 text-rose-300 font-bold shadow-md cursor-pointer transition-all flex items-center gap-1.5 border border-rose-500/40"
               title="Reset to default video"
             >
               <Trash2 className="w-4 h-4 text-rose-400" />
@@ -240,6 +275,15 @@ export default function VideoSurpriseModal() {
               if (e.target === e.currentTarget) setIsOpen(false);
             }}
           >
+            {/* Hidden File Input inside Portal DOM */}
+            <input
+              type="file"
+              ref={modalFileInputRef}
+              onChange={handleFileUpload}
+              accept="video/*"
+              className="hidden"
+            />
+
             <motion.div
               initial={{ scale: 0.8, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -260,7 +304,7 @@ export default function VideoSurpriseModal() {
                 <h3 className="text-2xl font-serif font-black text-white">Special Video Corner ❤️</h3>
               </div>
 
-              {/* Video Frame */}
+              {/* Video Frame Container */}
               <div className="relative rounded-2xl overflow-hidden border-2 border-pink-400/80 bg-black aspect-video flex items-center justify-center shadow-2xl">
                 <video
                   key={activeVideoSrc}
@@ -276,39 +320,61 @@ export default function VideoSurpriseModal() {
                   }}
                 />
 
-                {/* Graceful Fallback if Video File is Missing */}
-                <div className="hidden flex-col items-center justify-center p-6 text-center space-y-3 bg-gradient-to-br from-pink-950 via-slate-950 to-slate-900 w-full h-full">
-                  <Video className="w-12 h-12 text-pink-400 animate-pulse" />
-                  <h4 className="text-base font-serif font-bold text-pink-200">Pragati's Video Memory</h4>
-                  <p className="text-xs font-mono text-slate-300">
-                    Use the <strong>"📹 Upload Video File"</strong> button to upload your video!
-                  </p>
+                {/* Interactive Upload Box inside Video Frame */}
+                <div
+                  onClick={() => modalFileInputRef.current?.click()}
+                  className="hidden flex-col items-center justify-center p-6 text-center space-y-4 bg-gradient-to-br from-pink-950 via-slate-950 to-slate-900 w-full h-full cursor-pointer hover:bg-slate-950/90 transition-all border-2 border-dashed border-pink-500/40 rounded-2xl"
+                >
+                  <div className="w-16 h-16 rounded-full bg-pink-600/30 border-2 border-pink-400 text-pink-300 flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-pink-500/20">
+                    <Upload className="w-8 h-8 text-pink-300 animate-bounce" />
+                  </div>
+
+                  <div className="space-y-1">
+                    <h4 className="text-lg font-serif font-bold text-pink-200">
+                      Upload Your Video Here 🎬
+                    </h4>
+                    <p className="text-xs font-mono text-pink-300">
+                      Tap anywhere inside this box to select your video file!
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      modalFileInputRef.current?.click();
+                    }}
+                    className="px-6 py-3 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-white font-mono text-xs font-bold shadow-xl cursor-pointer transition-transform active:scale-95 flex items-center gap-2 border border-pink-300/40"
+                  >
+                    <Upload className="w-4 h-4 text-white" />
+                    <span>CHOOSE & UPLOAD VIDEO FILE 📹</span>
+                  </button>
                 </div>
               </div>
 
               {/* Modal Upload & Management Control Bar */}
               <div className="pt-2 flex flex-wrap items-center justify-between gap-3 bg-slate-950 p-4 rounded-2xl border border-pink-500/30 font-mono text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="text-pink-300 font-bold">Video File:</span>
+                  <span className="text-pink-300 font-bold">Video Status:</span>
                   <span className="text-slate-300 italic">
-                    {hasCustomVideo ? 'Custom Saved Video 💖' : 'Default Video'}
+                    {hasCustomVideo ? 'Custom Video Saved 💖' : 'No custom video yet'}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={() => modalFileInputRef.current?.click()}
                     disabled={isUploading}
-                    className="px-3.5 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold shadow cursor-pointer transition-all flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold shadow cursor-pointer transition-all flex items-center gap-1.5"
                   >
                     <Upload className="w-3.5 h-3.5" />
-                    <span>Upload New</span>
+                    <span>Upload Video 📹</span>
                   </button>
 
                   {hasCustomVideo && (
                     <button
                       onClick={handleResetVideo}
-                      className="px-3 py-1.5 rounded-xl bg-rose-950 text-rose-300 hover:bg-rose-900 border border-rose-500/40 font-bold shadow cursor-pointer transition-all flex items-center gap-1"
+                      className="px-3 py-2 rounded-xl bg-rose-950 text-rose-300 hover:bg-rose-900 border border-rose-500/40 font-bold shadow cursor-pointer transition-all flex items-center gap-1"
                     >
                       <Trash2 className="w-3.5 h-3.5 text-rose-400" />
                       <span>Remove</span>
@@ -343,4 +409,5 @@ export default function VideoSurpriseModal() {
     </div>
   );
 }
+
 
