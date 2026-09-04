@@ -43,37 +43,46 @@ export default function OpenWhenLetters() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl p-3 sm:p-6 overflow-y-auto"
           >
             <motion.div
-              initial={{ scale: 0.7, y: 30 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.7, opacity: 0 }}
-              className="bg-slate-900/95 border-2 border-pink-400 p-6 sm:p-8 rounded-3xl text-center shadow-2xl space-y-5 max-w-md w-full relative overflow-hidden backdrop-blur-xl"
+              initial={{ scale: 0.6, y: 40, rotateX: -10 }}
+              animate={{ scale: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 0.6, opacity: 0 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              className="bg-gradient-to-b from-slate-900 via-slate-950 to-pink-950/95 border-2 border-pink-400/80 p-6 sm:p-10 rounded-[2.5rem] shadow-[0_0_70px_rgba(244,63,94,0.3)] space-y-6 max-w-2xl sm:max-w-3xl w-full max-h-[90vh] overflow-y-auto relative backdrop-blur-2xl text-left border-t-4 border-t-pink-400"
             >
               <button
                 onClick={() => setActiveLetter(null)}
-                className="absolute top-4 right-4 p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 rounded-2xl bg-slate-800/80 hover:bg-rose-600 text-slate-300 hover:text-white cursor-pointer transition-all border border-slate-700 shadow-lg z-10"
               >
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="text-5xl animate-bounce">{activeLetter.emoji}</div>
-
-              <div className="space-y-1">
-                <span className="text-xs font-mono font-bold uppercase text-pink-400 bg-pink-950 px-3 py-1 rounded-full border border-pink-800">
-                  PERSONAL LETTER FOR PRAGATI 💌
+              <div className="flex flex-col items-center justify-center text-center space-y-2 pt-2 border-b border-pink-500/30 pb-5">
+                <div className="text-5xl animate-bounce mb-1">{activeLetter.emoji}</div>
+                <span className="text-xs font-mono font-bold uppercase text-pink-300 bg-pink-950/90 px-4 py-1 rounded-full border border-pink-800">
+                  PERSONAL SEALED LETTER FOR PRAGATI 💌
                 </span>
-                <h4 className="text-2xl font-serif font-black text-white">{activeLetter.title}</h4>
+                <h4 className="text-2xl sm:text-3xl font-serif font-black text-white">{activeLetter.title}</h4>
               </div>
 
-              <p className="text-sm text-slate-100 font-sans leading-relaxed bg-gradient-to-br from-pink-950/80 to-slate-950 p-5 rounded-2xl border border-pink-500/40 italic shadow-inner">
-                "{activeLetter.message}"
-              </p>
+              <div className="bg-slate-950/80 p-6 sm:p-8 rounded-3xl border border-pink-500/30 shadow-inner space-y-4 text-slate-100 font-serif leading-relaxed text-base sm:text-lg italic">
+                <p className="font-bold text-pink-300 text-xl not-italic border-b border-slate-800 pb-2">
+                  Dearest Pragati,
+                </p>
+                <p className="text-slate-100 font-serif leading-relaxed sm:leading-loose">
+                  "{activeLetter.message}"
+                </p>
+                <div className="pt-4 border-t border-slate-800 text-right font-serif not-italic">
+                  <span className="text-xs text-slate-300 block font-mono">With warm hugs & best wishes,</span>
+                  <span className="text-lg font-bold text-pink-400 italic">Your Best Friend ❤️</span>
+                </div>
+              </div>
 
               <button
                 onClick={() => setActiveLetter(null)}
-                className="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-400 hover:to-rose-500 text-white font-black font-mono text-xs shadow-xl cursor-pointer transition-transform active:scale-95 flex items-center justify-center gap-2"
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-600 via-rose-600 to-amber-600 hover:from-pink-500 hover:to-amber-500 text-white font-black font-mono text-xs shadow-xl shadow-pink-500/30 cursor-pointer transition-transform active:scale-95 flex items-center justify-center gap-2"
               >
                 <Heart className="w-4 h-4 fill-white" />
                 <span>CLOSE & SAVE LETTER ❤️</span>
