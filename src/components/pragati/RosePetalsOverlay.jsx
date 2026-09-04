@@ -19,21 +19,23 @@ const RosePetalSVG = ({ fill = "#f43f5e", style }) => (
 );
 
 export default function RosePetalsOverlay({ showPetals = true, slowMode = false }) {
-  // Generate 25 distinct petals with depth & parallax layers
+  // Mobile check to drastically reduce DOM elements and prevent lagging on mobile devices
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+  const count = isMobile ? 8 : 25;
+
   const petals = useMemo(() => {
-    return Array.from({ length: 25 }).map((_, i) => ({
+    return Array.from({ length: count }).map((_, i) => ({
       id: i,
-      left: `${(i * 4 + (i * 7) % 9) % 96}%`,
-      duration: (slowMode ? 14 : 7) + (i % 6) * 1.5,
-      delay: (i % 7) * 0.6,
-      size: 16 + (i % 5) * 7,
+      left: `${(i * 12 + (i * 7) % 9) % 94}%`,
+      duration: (slowMode ? 14 : 8) + (i % 5) * 1.5,
+      delay: (i % 5) * 0.8,
+      size: isMobile ? (14 + (i % 3) * 5) : (16 + (i % 5) * 7),
       color: i % 4 === 0 ? '#f43f5e' : i % 4 === 1 ? '#e11d48' : i % 4 === 2 ? '#fb7185' : '#fda4af',
-      sway: (i % 2 === 0 ? 1 : -1) * (25 + (i % 4) * 10),
-      zIndex: i % 3 === 0 ? 25 : i % 3 === 1 ? 15 : 5,
-      blur: i % 3 === 0 ? 'blur(0px)' : i % 3 === 1 ? 'blur(1px)' : 'blur(2px)',
-      opacity: i % 3 === 0 ? 0.95 : i % 3 === 1 ? 0.75 : 0.55
+      sway: (i % 2 === 0 ? 1 : -1) * (15 + (i % 3) * 8),
+      zIndex: i % 2 === 0 ? 20 : 5,
+      opacity: i % 2 === 0 ? 0.9 : 0.65
     }));
-  }, [slowMode]);
+  }, [slowMode, count, isMobile]);
 
   return (
     <AnimatePresence>
@@ -69,10 +71,9 @@ export default function RosePetalsOverlay({ showPetals = true, slowMode = false 
                 zIndex: petal.zIndex,
                 width: `${petal.size}px`,
                 height: `${petal.size}px`,
-                filter: petal.blur,
                 willChange: 'transform, opacity'
               }}
-              className="drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]"
+              className={isMobile ? "" : "drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]"}
             >
               <RosePetalSVG fill={petal.color} style={{ width: '100%', height: '100%' }} />
             </motion.div>

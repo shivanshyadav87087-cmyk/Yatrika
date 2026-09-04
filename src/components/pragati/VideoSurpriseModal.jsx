@@ -182,15 +182,13 @@ export default function VideoSurpriseModal() {
 
           <div className="space-y-1 text-center">
             <h4 className="text-lg font-serif font-bold text-pink-200">
-              🎁 {hasCustomVideo ? "Your Special Saved Video is Ready! 🎬" : '"There’s a little surprise waiting for you..."'}
+              🎁 Special Cinematic Surprise Video is Ready! 🎬
             </h4>
             
-            {hasCustomVideo && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-500/50 px-3 py-1 rounded-full">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Saved For All Time 💖</span>
-              </span>
-            )}
+            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-500/50 px-3 py-1 rounded-full">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Saved For All Time 💖</span>
+            </span>
           </div>
 
           <span className="text-xs font-mono text-pink-400 font-bold bg-pink-950 px-4 py-1.5 rounded-full border border-pink-800 uppercase tracking-widest flex items-center gap-1.5 shadow">
@@ -198,72 +196,6 @@ export default function VideoSurpriseModal() {
             <span>Tap To Open Video 🎬</span>
           </span>
         </motion.div>
-
-        {/* Quick Upload Action Buttons below preview card */}
-        <div className="pt-4 flex items-center justify-center gap-2 flex-wrap text-xs font-mono">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              triggerFilePick();
-            }}
-            disabled={isUploading}
-            className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-bold shadow-lg cursor-pointer transition-all flex items-center gap-2 active:scale-95 border border-pink-400/40"
-          >
-            {isUploading ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <Upload className="w-4 h-4 text-amber-200" />}
-            <span>{isUploading ? 'Uploading Video...' : '📹 UPLOAD VIDEO FILE'}</span>
-          </button>
-
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowUrlInput(!showUrlInput);
-            }}
-            className="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-pink-300 font-bold shadow-md cursor-pointer transition-all flex items-center gap-1.5 border border-pink-500/30"
-          >
-            <Link className="w-4 h-4 text-pink-400" />
-            <span>Paste Link</span>
-          </button>
-
-          {hasCustomVideo && (
-            <button
-              onClick={handleResetVideo}
-              className="px-3.5 py-2.5 rounded-2xl bg-rose-950/80 hover:bg-rose-900 text-rose-300 font-bold shadow-md cursor-pointer transition-all flex items-center gap-1.5 border border-rose-500/40"
-              title="Reset to default video"
-            >
-              <Trash2 className="w-4 h-4 text-rose-400" />
-              <span>Reset</span>
-            </button>
-          )}
-        </div>
-
-        {/* Status Message */}
-        {statusMessage && (
-          <p className="text-xs font-mono font-bold text-pink-300 pt-2 animate-bounce">{statusMessage}</p>
-        )}
-
-        {/* Web URL Drawer Form */}
-        {showUrlInput && (
-          <motion.form
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            onSubmit={handleUrlSave}
-            className="mt-3 p-4 bg-slate-950 rounded-2xl border border-pink-500/40 flex items-center gap-2 max-w-lg mx-auto"
-          >
-            <input
-              type="url"
-              value={webUrlInput}
-              onChange={(e) => setWebUrlInput(e.target.value)}
-              placeholder="Paste direct MP4 or video URL (e.g. https://...)"
-              className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-pink-400 font-mono"
-            />
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-mono text-xs font-bold shadow cursor-pointer"
-            >
-              Save Link
-            </button>
-          </motion.form>
-        )}
       </div>
 
       {/* Fullscreen Cinematic Experience Modal */}
@@ -310,77 +242,11 @@ export default function VideoSurpriseModal() {
                   key={activeVideoSrc}
                   controls
                   autoPlay
+                  playsInline
                   src={activeVideoSrc}
                   onEnded={() => setVideoEnded(true)}
                   className="w-full h-full object-contain"
-                  onError={(e) => {
-                    e.target.style.display = 'none';
-                    const fallback = e.target.nextElementSibling;
-                    if (fallback) fallback.style.display = 'flex';
-                  }}
                 />
-
-                {/* Interactive Upload Box inside Video Frame */}
-                <div
-                  onClick={() => modalFileInputRef.current?.click()}
-                  className="hidden flex-col items-center justify-center p-6 text-center space-y-4 bg-gradient-to-br from-pink-950 via-slate-950 to-slate-900 w-full h-full cursor-pointer hover:bg-slate-950/90 transition-all border-2 border-dashed border-pink-500/40 rounded-2xl"
-                >
-                  <div className="w-16 h-16 rounded-full bg-pink-600/30 border-2 border-pink-400 text-pink-300 flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-pink-500/20">
-                    <Upload className="w-8 h-8 text-pink-300 animate-bounce" />
-                  </div>
-
-                  <div className="space-y-1">
-                    <h4 className="text-lg font-serif font-bold text-pink-200">
-                      Upload Your Video Here 🎬
-                    </h4>
-                    <p className="text-xs font-mono text-pink-300">
-                      Tap anywhere inside this box to select your video file!
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      modalFileInputRef.current?.click();
-                    }}
-                    className="px-6 py-3 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-white font-mono text-xs font-bold shadow-xl cursor-pointer transition-transform active:scale-95 flex items-center gap-2 border border-pink-300/40"
-                  >
-                    <Upload className="w-4 h-4 text-white" />
-                    <span>CHOOSE & UPLOAD VIDEO FILE 📹</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Modal Upload & Management Control Bar */}
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-3 bg-slate-950 p-4 rounded-2xl border border-pink-500/30 font-mono text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="text-pink-300 font-bold">Video Status:</span>
-                  <span className="text-slate-300 italic">
-                    {hasCustomVideo ? 'Custom Video Saved 💖' : 'No custom video yet'}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => modalFileInputRef.current?.click()}
-                    disabled={isUploading}
-                    className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold shadow cursor-pointer transition-all flex items-center gap-1.5"
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Upload Video 📹</span>
-                  </button>
-
-                  {hasCustomVideo && (
-                    <button
-                      onClick={handleResetVideo}
-                      className="px-3 py-2 rounded-xl bg-rose-950 text-rose-300 hover:bg-rose-900 border border-rose-500/40 font-bold shadow cursor-pointer transition-all flex items-center gap-1"
-                    >
-                      <Trash2 className="w-3.5 h-3.5 text-rose-400" />
-                      <span>Remove</span>
-                    </button>
-                  )}
-                </div>
               </div>
 
               {/* Post Video Reveal Message */}
