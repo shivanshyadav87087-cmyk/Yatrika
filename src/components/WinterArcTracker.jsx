@@ -117,7 +117,6 @@ function SmokyBackgroundOverlay() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Light particle count for mobile (3), desktop (8) to eliminate mobile GPU lag!
   const smokeParticles = useMemo(() => {
     const count = isMobile ? 3 : 8;
     return Array.from({ length: count }).map((_, i) => ({
@@ -131,10 +130,8 @@ function SmokyBackgroundOverlay() {
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-      {/* Dark Ambient Gradient Base */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-950/40 via-slate-950 to-slate-950" />
 
-      {/* GPU-Accelerated Subtle Light Smoke Glows */}
       {!isMobile ? (
         <>
           <motion.div
@@ -159,11 +156,9 @@ function SmokyBackgroundOverlay() {
           />
         </>
       ) : (
-        // Mobile-Optimized Static Ambient Orbs (Zero GPU Load!)
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[350px] h-[350px] bg-cyan-900/15 rounded-full blur-[70px]" />
       )}
 
-      {/* Lightweight Floating Particles */}
       {smokeParticles.map((p) => (
         <motion.div
           key={p.id}
@@ -383,17 +378,6 @@ export default function WinterArcTracker() {
   }, [selectedDayLog]);
 
   const dailyProgressPercent = Math.round((completedCountForDay / TASKS.length) * 100);
-
-  // Date Navigation (Prev / Next) - CANNOT NAVIGATE PAST TODAY!
-  const changeDateByDays = (offset) => {
-    const [y, m, d] = selectedDate.split('-').map(Number);
-    const dateObj = new Date(y, m - 1, d + offset);
-    const newDateStr = formatDateStr(dateObj);
-    
-    if (newDateStr >= WINTER_ARC_START && newDateStr <= todayStr) {
-      setSelectedDate(newDateStr);
-    }
-  };
 
   // Task Click Handler (Enforces Confirmation Popup & Irreversible Completion Rule)
   const handleTaskClick = (task) => {
@@ -925,22 +909,9 @@ export default function WinterArcTracker() {
             animate={{ opacity: 1, y: 0 }}
             className="space-y-6"
           >
-            {/* Interactive Date Navigation Bar (DISABLED FOR FUTURE DATES!) */}
-            <div className="flex items-center justify-between bg-slate-900/90 p-4 rounded-2xl border-2 border-slate-800 shadow-xl">
-              <button
-                onClick={() => changeDateByDays(-1)}
-                disabled={selectedDate <= WINTER_ARC_START}
-                className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1 text-xs font-mono font-bold ${
-                  selectedDate <= WINTER_ARC_START 
-                    ? 'opacity-40 cursor-not-allowed bg-slate-950 text-slate-600' 
-                    : 'bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 active:scale-95'
-                }`}
-              >
-                <ChevronLeft className="w-5 h-5" />
-                <span className="hidden sm:inline">Prev Day</span>
-              </button>
-
-              <div className="text-center">
+            {/* Clean Centered Today Date Header Banner (Prev & Next Buttons Removed as requested) */}
+            <div className="flex items-center justify-center bg-slate-900/90 p-4 rounded-2xl border-2 border-slate-800 shadow-xl text-center">
+              <div>
                 <span className="text-base sm:text-xl font-serif font-black text-white block">
                   {new Date(selectedDate.replace(/-/g, '/')).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
                 </span>
@@ -958,20 +929,6 @@ export default function WinterArcTracker() {
                   </span>
                 )}
               </div>
-
-              <button
-                onClick={() => changeDateByDays(1)}
-                disabled={selectedDate >= todayStr}
-                className={`p-2.5 rounded-xl transition-all flex items-center gap-1 text-xs font-mono font-bold ${
-                  selectedDate >= todayStr 
-                    ? 'opacity-30 cursor-not-allowed bg-slate-950 text-slate-600 border border-slate-900' 
-                    : 'bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 cursor-pointer active:scale-95'
-                }`}
-                title={selectedDate >= todayStr ? 'Tomorrow will unlock automatically when tomorrow arrives!' : 'Next Day'}
-              >
-                <span className="hidden sm:inline">Next Day</span>
-                <ChevronRight className="w-5 h-5" />
-              </button>
             </div>
 
             {/* Locked Notice Banner if not Today */}
