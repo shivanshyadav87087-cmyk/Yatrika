@@ -16,7 +16,7 @@ export default function SecretUnlock({ onTriggerEasterEgg }) {
       setErrorMessage('');
       if (onTriggerEasterEgg) onTriggerEasterEgg('secret_password');
     } else {
-      setErrorMessage('Incorrect password! Enter the secret code: KUCHUPUCHU 🗝️');
+      setErrorMessage('Incorrect password! Try again 🗝️');
     }
   };
 
@@ -35,10 +35,6 @@ export default function SecretUnlock({ onTriggerEasterEgg }) {
 
       {!isUnlocked ? (
         <form onSubmit={handleUnlock} className="max-w-md mx-auto space-y-4 pt-2">
-          <div className="p-3 rounded-2xl bg-indigo-950/60 border border-indigo-500/30 text-xs font-mono text-indigo-200">
-            💡 <strong>HINT:</strong> "The thing that instantly makes you happy ☕"
-          </div>
-
           <div className="flex items-center gap-2">
             <input
               type="text"
