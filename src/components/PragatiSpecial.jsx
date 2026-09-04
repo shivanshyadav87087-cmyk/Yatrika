@@ -330,9 +330,6 @@ export default function PragatiSpecial() {
         {/* NEW FEATURE #4: MEMORY TIMELINE */}
         <MemoryTimeline />
 
-        {/* NEW FEATURE #5: SECRET UNLOCK */}
-        <SecretUnlock onTriggerEasterEgg={triggerEasterEgg} />
-
         {/* NEW FEATURE #6: INFINITE HUG BUTTON */}
         <InfiniteHugButton />
 
