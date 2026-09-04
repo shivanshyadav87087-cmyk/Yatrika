@@ -244,27 +244,6 @@ export default function PragatiSpecial() {
   return (
     <div className="relative min-h-screen w-full bg-slate-950 text-white flex flex-col items-center justify-between overflow-x-hidden select-none font-sans selection:bg-pink-500 selection:text-white pb-20">
       
-      {/* STICKY TOP HEADER BAR WITH AB TO MAAN JAA & MAAN GYIIIIIII BUTTONS */}
-      <div className="sticky top-0 left-0 right-0 z-40 w-full bg-slate-950/95 backdrop-blur-xl border-b border-pink-500/40 py-3 px-4 flex items-center justify-center gap-3 shadow-2xl">
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={() => setShowAbToMaanJaaModal(true)}
-          className="px-5 sm:px-8 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 hover:from-purple-500 hover:to-rose-500 text-white font-mono text-xs sm:text-sm font-black tracking-wider uppercase shadow-[0_0_20px_rgba(236,72,153,0.5)] border-2 border-pink-300/60 cursor-pointer flex items-center gap-1.5"
-        >
-          <span>🥺 AB TO MAAN JAA</span>
-        </motion.button>
-
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={handleOpenMaanGyiModal}
-          className="px-5 sm:px-8 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-white font-mono text-xs sm:text-sm font-black tracking-wider uppercase shadow-[0_0_20px_rgba(245,158,11,0.5)] border-2 border-amber-300/60 cursor-pointer flex items-center gap-1.5 animate-pulse"
-        >
-          <span>🎉 MAAN GYIIIIIII</span>
-        </motion.button>
-      </div>
-      
       {/* EASTER EGGS DISCOVERY TRACKER */}
       <EasterEggsTracker discoveredEggs={discoveredEggs} totalEggs={10} />
 
@@ -576,6 +555,22 @@ export default function PragatiSpecial() {
               <p className="text-sm text-pink-100 font-sans leading-relaxed bg-slate-950/90 p-4 rounded-2xl border border-amber-400/40 shadow-inner">
                 "YAAAYYYYY! 🎉🥳 Pragati finally maan gyi! This is officially the happiest moment! Thank you for having the sweetest smile and being such an irreplaceable best friend forever! ❤️✨"
               </p>
+
+              {/* CELEBRATION MUSIC PLAYER WIDGET */}
+              <div className="w-full rounded-2xl overflow-hidden border border-amber-400/40 shadow-lg bg-slate-950/90 p-2 text-center">
+                <p className="text-[10px] font-mono text-pink-300 font-bold mb-1.5 flex items-center justify-center gap-1.5">
+                  <span>🎶 Celebration Song Playing...</span>
+                </p>
+                <iframe
+                  width="100%"
+                  height="80"
+                  src="https://www.youtube.com/embed/D-NAJbq03P8?autoplay=1&loop=1&playlist=D-NAJbq03P8&enablejsapi=1"
+                  title="Celebration Background Music"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  className="rounded-xl border-none w-full"
+                />
+              </div>
+
               <button
                 onClick={handleCloseMaanGyiModal}
                 className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-mono font-bold text-sm shadow-xl hover:brightness-110 active:scale-95 transition-all cursor-pointer"
