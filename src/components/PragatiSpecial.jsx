@@ -261,7 +261,7 @@ export default function PragatiSpecial() {
                   }}
                   className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-mono font-bold text-sm shadow-lg hover:brightness-110 active:scale-95 transition-all cursor-pointer"
                 >
-                  Accha Theek Hai, Maan Gyiiii! 🥰✨
+                  MAAN JAA YRRR 🥺❤️
                 </button>
               </motion.div>
             </div>
@@ -604,7 +604,7 @@ export default function PragatiSpecial() {
                 }}
                 className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-mono font-bold text-sm shadow-lg hover:brightness-110 active:scale-95 transition-all cursor-pointer"
               >
-                Accha Theek Hai, Maan Gyiiii! 🥰✨
+                MAAN JAA YRRR 🥺❤️
               </button>
             </motion.div>
           </div>
