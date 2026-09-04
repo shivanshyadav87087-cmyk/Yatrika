@@ -19,7 +19,7 @@ export default function MainLockScreen({ onUnlockSuccess }) {
       if (onUnlockSuccess) onUnlockSuccess();
     } else {
       setIsShaking(true);
-      setErrorMessage('Incorrect code! Remember the unique passcode: KUCHUPUCHU 🗝️');
+      setErrorMessage('Incorrect secret code! Ask your best friend for the key 🗝️');
       setTimeout(() => setIsShaking(false), 800);
     }
   };
@@ -96,10 +96,6 @@ export default function MainLockScreen({ onUnlockSuccess }) {
             <span>UNLOCK WEBSITE ❤️</span>
           </button>
         </form>
-
-        <div className="p-3.5 rounded-2xl bg-pink-950/60 border border-pink-500/30 text-xs font-mono text-pink-200 text-center space-y-1">
-          <span>💡 <strong>HINT:</strong> The unique passcode is <strong>KUCHUPUCHU</strong> 🔑</span>
-        </div>
 
         {errorMessage && (
           <p className="text-xs font-mono font-bold text-rose-400 animate-pulse bg-rose-950/90 border border-rose-800 p-2.5 rounded-xl">
