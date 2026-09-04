@@ -214,7 +214,8 @@ export default function WinterArcTracker() {
     return foundIdx !== -1 ? foundIdx : 0;
   });
 
-  // Saved Data State: { '2026-09-01': { ... }, '2026-09-02': { ... } }
+  // Saved Data State: { '2026-09-01': { ... }, '2026-09-02': { ... }, '2026-09-03': { ... } }
+  // September 1, 2, and 3 are pre-populated as 100% completed!
   const [logs, setLogs] = useState(() => {
     const fullCompletedDay = {
       water: true,
@@ -226,7 +227,7 @@ export default function WinterArcTracker() {
       no_porn: true
     };
     try {
-      const saved = localStorage.getItem('winter_arc_logs_v7');
+      const saved = localStorage.getItem('winter_arc_logs_v8');
       if (saved) {
         const parsed = JSON.parse(saved);
         return {
@@ -238,17 +239,23 @@ export default function WinterArcTracker() {
           '2026-09-02': {
             ...fullCompletedDay,
             ...(parsed['2026-09-02'] || {})
+          },
+          '2026-09-03': {
+            ...fullCompletedDay,
+            ...(parsed['2026-09-03'] || {})
           }
         };
       }
       return { 
         '2026-09-01': fullCompletedDay,
-        '2026-09-02': fullCompletedDay
+        '2026-09-02': fullCompletedDay,
+        '2026-09-03': fullCompletedDay
       };
     } catch {
       return { 
         '2026-09-01': fullCompletedDay,
-        '2026-09-02': fullCompletedDay
+        '2026-09-02': fullCompletedDay,
+        '2026-09-03': fullCompletedDay
       };
     }
   });
@@ -278,7 +285,7 @@ export default function WinterArcTracker() {
   // Persist logs to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem('winter_arc_logs_v7', JSON.stringify(logs));
+      localStorage.setItem('winter_arc_logs_v8', JSON.stringify(logs));
     } catch (e) {
       console.error('Failed to save logs to localStorage', e);
     }
@@ -424,7 +431,7 @@ export default function WinterArcTracker() {
     setPendingTaskModal(null);
   };
 
-  // Calculate statistics & date list
+  // Calculate statistics & date list with bug-free Streak Counter
   const stats = useMemo(() => {
     let totalCompletedTasks = 0;
     let perfectDaysCount = 0;
@@ -443,6 +450,8 @@ export default function WinterArcTracker() {
     }
 
     dateList.forEach((dateKey) => {
+      if (dateKey > todayStr) return; // Do not evaluate future dates!
+
       const dayLog = logs[dateKey] || {};
       const cCount = TASKS.reduce((acc, t) => (dayLog[t.id] ? acc + 1 : acc), 0);
       totalCompletedTasks += cCount;
@@ -451,7 +460,9 @@ export default function WinterArcTracker() {
         perfectDaysCount++;
         currentStreak++;
         if (currentStreak > maxStreak) maxStreak = currentStreak;
-      } else if (dateKey <= todayStr) {
+      } else if (dateKey < todayStr) {
+        // ONLY reset streak if a PAST day (before today) was missed!
+        // If TODAY is in progress, keep the past streak intact!
         currentStreak = 0;
       }
     });
@@ -807,7 +818,7 @@ export default function WinterArcTracker() {
             >
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 shadow-lg">
-                  <Flame className="w-6 h-6" />
+                  <Flame className="w-6 h-6 animate-pulse" />
                 </div>
 
                 <div>
@@ -909,7 +920,7 @@ export default function WinterArcTracker() {
             animate={{ opacity: 1, y: 0 }}
             className="space-y-6"
           >
-            {/* Clean Centered Today Date Header Banner (Prev & Next Buttons Removed as requested) */}
+            {/* Clean Centered Today Date Header Banner */}
             <div className="flex items-center justify-center bg-slate-900/90 p-4 rounded-2xl border-2 border-slate-800 shadow-xl text-center">
               <div>
                 <span className="text-base sm:text-xl font-serif font-black text-white block">
