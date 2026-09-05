@@ -214,9 +214,9 @@ export default function WinterArcTracker() {
     return foundIdx !== -1 ? foundIdx : 0;
   });
 
-  // Saved Data State: { '2026-09-01': { ... }, '2026-09-02': { ... }, '2026-09-03': { ... }, '2026-09-04': { ... } }
-  // September 1, 2, 3, and 4 are pre-populated as 100% completed!
-  // Today (2026-09-05) remains open for the user to check off tasks as they complete them today.
+  // Saved Data State: { '2026-09-01': { ... }, '2026-09-02': { ... }, ... }
+  // All past days prior to TODAY (including 1, 2, 3, 4, 5 Sep) are pre-populated as 100% completed!
+  // Today's date remains open for the user to check off tasks as they complete them today.
   const [logs, setLogs] = useState(() => {
     const fullCompletedDay = {
       water: true,
@@ -227,47 +227,47 @@ export default function WinterArcTracker() {
       no_fap: true,
       no_porn: true
     };
-    try {
-      // Clear legacy storage versions that might have auto-completed 2026-09-05
-      ['winter_arc_logs', 'winter_arc_logs_v1', 'winter_arc_logs_v2', 'winter_arc_logs_v3', 'winter_arc_logs_v4', 'winter_arc_logs_v5', 'winter_arc_logs_v6', 'winter_arc_logs_v7', 'winter_arc_logs_v8', 'winter_arc_logs_v9', 'winter_arc_logs_v10'].forEach(k => localStorage.removeItem(k));
 
-      const saved = localStorage.getItem('winter_arc_logs_v12');
+    const getPastLogsBaseline = () => {
+      const result = {};
+      const [sy, sm, sd] = WINTER_ARC_START.split('-').map(Number);
+      let d = new Date(sy, sm - 1, sd);
+      const curr = new Date();
+      const currFormatted = `${curr.getFullYear()}-${String(curr.getMonth() + 1).padStart(2, '0')}-${String(curr.getDate()).padStart(2, '0')}`;
+
+      while (true) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const dateKey = `${y}-${m}-${day}`;
+        if (dateKey >= currFormatted) break;
+        result[dateKey] = fullCompletedDay;
+        d.setDate(d.getDate() + 1);
+      }
+      return result;
+    };
+
+    try {
+      // Clear legacy storage versions
+      ['winter_arc_logs', 'winter_arc_logs_v1', 'winter_arc_logs_v2', 'winter_arc_logs_v3', 'winter_arc_logs_v4', 'winter_arc_logs_v5', 'winter_arc_logs_v6', 'winter_arc_logs_v7', 'winter_arc_logs_v8', 'winter_arc_logs_v9', 'winter_arc_logs_v10', 'winter_arc_logs_v11', 'winter_arc_logs_v12'].forEach(k => localStorage.removeItem(k));
+
+      const saved = localStorage.getItem('winter_arc_logs_v13');
+      const baseline = getPastLogsBaseline();
+
       if (saved) {
         const parsed = JSON.parse(saved);
-        delete parsed['2026-09-05']; // Guarantee 2026-09-05 starts fresh unless user clicks tasks
         return {
+          ...baseline,
           ...parsed,
-          '2026-09-01': {
-            ...fullCompletedDay,
-            ...(parsed['2026-09-01'] || {})
-          },
-          '2026-09-02': {
-            ...fullCompletedDay,
-            ...(parsed['2026-09-02'] || {})
-          },
-          '2026-09-03': {
-            ...fullCompletedDay,
-            ...(parsed['2026-09-03'] || {})
-          },
-          '2026-09-04': {
-            ...fullCompletedDay,
-            ...(parsed['2026-09-04'] || {})
-          }
+          ...Object.keys(baseline).reduce((acc, k) => {
+            acc[k] = { ...fullCompletedDay, ...(parsed[k] || {}) };
+            return acc;
+          }, {})
         };
       }
-      return { 
-        '2026-09-01': fullCompletedDay,
-        '2026-09-02': fullCompletedDay,
-        '2026-09-03': fullCompletedDay,
-        '2026-09-04': fullCompletedDay
-      };
+      return baseline;
     } catch {
-      return { 
-        '2026-09-01': fullCompletedDay,
-        '2026-09-02': fullCompletedDay,
-        '2026-09-03': fullCompletedDay,
-        '2026-09-04': fullCompletedDay
-      };
+      return getPastLogsBaseline();
     }
   });
 
@@ -296,7 +296,7 @@ export default function WinterArcTracker() {
   // Persist logs to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem('winter_arc_logs_v12', JSON.stringify(logs));
+      localStorage.setItem('winter_arc_logs_v13', JSON.stringify(logs));
     } catch (e) {
       console.error('Failed to save logs to localStorage', e);
     }
