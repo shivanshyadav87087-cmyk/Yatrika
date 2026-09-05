@@ -214,8 +214,8 @@ export default function WinterArcTracker() {
     return foundIdx !== -1 ? foundIdx : 0;
   });
 
-  // Saved Data State: { '2026-09-01': { ... }, '2026-09-02': { ... }, '2026-09-03': { ... } }
-  // September 1, 2, and 3 are pre-populated as 100% completed!
+  // Saved Data State: { '2026-09-01': { ... }, '2026-09-02': { ... }, '2026-09-03': { ... }, '2026-09-04': { ... }, '2026-09-05': { ... } }
+  // September 1, 2, 3, 4, and 5 are pre-populated as 100% completed!
   const [logs, setLogs] = useState(() => {
     const fullCompletedDay = {
       water: true,
@@ -227,7 +227,7 @@ export default function WinterArcTracker() {
       no_porn: true
     };
     try {
-      const saved = localStorage.getItem('winter_arc_logs_v8');
+      const saved = localStorage.getItem('winter_arc_logs_v9');
       if (saved) {
         const parsed = JSON.parse(saved);
         return {
@@ -243,19 +243,31 @@ export default function WinterArcTracker() {
           '2026-09-03': {
             ...fullCompletedDay,
             ...(parsed['2026-09-03'] || {})
+          },
+          '2026-09-04': {
+            ...fullCompletedDay,
+            ...(parsed['2026-09-04'] || {})
+          },
+          '2026-09-05': {
+            ...fullCompletedDay,
+            ...(parsed['2026-09-05'] || {})
           }
         };
       }
       return { 
         '2026-09-01': fullCompletedDay,
         '2026-09-02': fullCompletedDay,
-        '2026-09-03': fullCompletedDay
+        '2026-09-03': fullCompletedDay,
+        '2026-09-04': fullCompletedDay,
+        '2026-09-05': fullCompletedDay
       };
     } catch {
       return { 
         '2026-09-01': fullCompletedDay,
         '2026-09-02': fullCompletedDay,
-        '2026-09-03': fullCompletedDay
+        '2026-09-03': fullCompletedDay,
+        '2026-09-04': fullCompletedDay,
+        '2026-09-05': fullCompletedDay
       };
     }
   });
@@ -285,7 +297,7 @@ export default function WinterArcTracker() {
   // Persist logs to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem('winter_arc_logs_v8', JSON.stringify(logs));
+      localStorage.setItem('winter_arc_logs_v9', JSON.stringify(logs));
     } catch (e) {
       console.error('Failed to save logs to localStorage', e);
     }
