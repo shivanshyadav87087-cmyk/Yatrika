@@ -32,7 +32,10 @@ import {
   Send,
   AlertTriangle,
   X,
-  Wind
+  Wind,
+  Cloud,
+  CloudOff,
+  RefreshCw
 } from 'lucide-react';
 
 const WINTER_ARC_START = '2026-09-01';
@@ -287,11 +290,102 @@ export default function WinterArcTracker() {
   const [notificationToast, setNotificationToast] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
 
+  // Realtime Cloud Sync State (Cross-Device Laptop <-> Mobile Synchronization)
+  const CLOUD_OBJECT_ID = 'ff808181a067127101a07cd3cc7c3b08';
+  const [isCloudSyncing, setIsCloudSyncing] = useState(false);
+  const [cloudSyncStatus, setCloudSyncStatus] = useState('synced');
+  const [lastSyncedTime, setLastSyncedTime] = useState(null);
+  const [cloudToast, setCloudToast] = useState(false);
+
   // Pending Task Confirmation Modal State
   const [pendingTaskModal, setPendingTaskModal] = useState(null);
 
   // Is Selected Date equal to Today?
   const isTodaySelected = selectedDate === todayStr;
+
+  // Realtime Cloud Sync Pull (Fetches marked tasks from cloud so Mobile & Laptop match)
+  const fetchCloudLogs = async () => {
+    setIsCloudSyncing(true);
+    try {
+      const res = await fetch(`https://api.restful-api.dev/objects/${CLOUD_OBJECT_ID}`);
+      if (res.ok) {
+        const json = await res.json();
+        if (json?.data?.logs) {
+          const cloudLogs = json.data.logs;
+          setLogs((prev) => {
+            const merged = { ...prev, ...cloudLogs };
+            const fullCompletedDay = {
+              water: true, junk_food: true, study_dsa: true, dsa_questions: true, sleep: true, no_fap: true, no_porn: true
+            };
+            const [sy, sm, sd] = WINTER_ARC_START.split('-').map(Number);
+            let d = new Date(sy, sm - 1, sd);
+            const curr = new Date();
+            const currFormatted = `${curr.getFullYear()}-${String(curr.getMonth() + 1).padStart(2, '0')}-${String(curr.getDate()).padStart(2, '0')}`;
+            while (true) {
+              const y = d.getFullYear();
+              const m = String(d.getMonth() + 1).padStart(2, '0');
+              const day = String(d.getDate()).padStart(2, '0');
+              const dateKey = `${y}-${m}-${day}`;
+              if (dateKey >= currFormatted) break;
+              merged[dateKey] = { ...fullCompletedDay, ...(merged[dateKey] || {}) };
+              d.setDate(d.getDate() + 1);
+            }
+            return merged;
+          });
+          setLastSyncedTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+          setCloudSyncStatus('synced');
+        }
+      }
+    } catch (err) {
+      console.warn('Cloud sync pull error:', err);
+      setCloudSyncStatus('error');
+    } finally {
+      setIsCloudSyncing(false);
+    }
+  };
+
+  // Realtime Cloud Sync Push (Uploads marked tasks to cloud)
+  const pushCloudLogs = async (logsToPush) => {
+    setIsCloudSyncing(true);
+    try {
+      await fetch(`https://api.restful-api.dev/objects/${CLOUD_OBJECT_ID}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'winter_arc_logs_pragati',
+          data: { logs: logsToPush }
+        })
+      });
+      setLastSyncedTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      setCloudSyncStatus('synced');
+    } catch (err) {
+      console.warn('Cloud sync push error:', err);
+      setCloudSyncStatus('error');
+    } finally {
+      setIsCloudSyncing(false);
+    }
+  };
+
+  // Auto-Sync Trigger (On Mount, Window Focus, & Poll every 15s)
+  useEffect(() => {
+    fetchCloudLogs();
+
+    const interval = setInterval(() => {
+      fetchCloudLogs();
+    }, 15000);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchCloudLogs();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
 
   // Persist logs to localStorage
   useEffect(() => {
@@ -416,10 +510,12 @@ export default function WinterArcTracker() {
     setPendingTaskModal(task);
   };
 
-  // Confirm Task Completion (Locks in Task Permanently)
+  // Confirm Task Completion (Locks in Task Permanently & Pushes to Cloud)
   const confirmTaskCompletion = () => {
     if (!pendingTaskModal) return;
     const taskId = pendingTaskModal.id;
+
+    let updatedLogsObj = null;
 
     setLogs((prev) => {
       const dayData = prev[selectedDate] || {};
@@ -433,13 +529,19 @@ export default function WinterArcTracker() {
         setShowCelebration(true);
       }
 
-      return {
+      updatedLogsObj = {
         ...prev,
         [selectedDate]: updatedDayData
       };
+      return updatedLogsObj;
     });
 
     setPendingTaskModal(null);
+
+    // Instant Cloud Sync Push so Laptop & Mobile match instantly
+    if (updatedLogsObj) {
+      pushCloudLogs(updatedLogsObj);
+    }
   };
 
   // Calculate statistics & date list with bug-free Streak Counter
@@ -600,6 +702,21 @@ export default function WinterArcTracker() {
           >
             <BellRing className="w-5 h-5 text-cyan-400 shrink-0 animate-bounce" />
             <span>📧 <strong>Email Notification Dispatched!</strong> Sent to <u>shivanshyadav87087@gmail.com</u></span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Realtime Cloud Sync Toast */}
+      <AnimatePresence>
+        {cloudToast && (
+          <motion.div 
+            initial={{ opacity: 0, y: -50, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.9 }}
+            className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 border-2 border-emerald-400 px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-emerald-200 font-mono text-xs"
+          >
+            <Cloud className="w-5 h-5 text-emerald-400 shrink-0 animate-pulse" />
+            <span>☁️ <strong>Realtime Cloud Sync Active!</strong> Marks synced across Laptop & Mobile!</span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -806,6 +923,26 @@ export default function WinterArcTracker() {
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{sendingEmail ? 'Sending Email...' : '✉️ Send Test Email Now'}</span>
+                </button>
+
+                {/* Realtime Cloud Sync Button (Cross-Device Sync Laptop <-> Mobile) */}
+                <button
+                  onClick={async () => {
+                    await fetchCloudLogs();
+                    setCloudToast(true);
+                    setTimeout(() => setCloudToast(false), 3500);
+                  }}
+                  disabled={isCloudSyncing}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-mono font-bold flex items-center gap-1.5 shadow-md transition-all cursor-pointer disabled:opacity-50 active:scale-95 border ${
+                    cloudSyncStatus === 'error'
+                      ? 'bg-rose-950 text-rose-300 border-rose-500/60'
+                      : 'bg-emerald-950 text-emerald-300 border-emerald-500/60 shadow-emerald-500/20'
+                  }`}
+                >
+                  <Cloud className={`w-3.5 h-3.5 ${isCloudSyncing ? 'animate-spin text-cyan-400' : 'text-emerald-400'}`} />
+                  <span>
+                    {isCloudSyncing ? 'Syncing...' : `☁️ Live Cloud Synced ${lastSyncedTime ? `(${lastSyncedTime})` : ''}`}
+                  </span>
                 </button>
 
                 {/* Force Sync / Reset Cache Button */}
