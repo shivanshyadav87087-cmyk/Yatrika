@@ -303,7 +303,29 @@ export default function WinterArcTracker() {
   // Is Selected Date equal to Today?
   const isTodaySelected = selectedDate === todayStr;
 
-  // Realtime Cloud Sync Pull (Fetches marked tasks from cloud so Mobile & Laptop match)
+  // Additive / Union Merge: Ensures completed tasks are NEVER lost or unmarked during cloud sync!
+  const mergeLogsAdditive = (localLogs, remoteLogs) => {
+    const allDates = new Set([...Object.keys(localLogs || {}), ...Object.keys(remoteLogs || {})]);
+    const merged = {};
+
+    allDates.forEach((dateKey) => {
+      const localDay = localLogs[dateKey] || {};
+      const remoteDay = remoteLogs[dateKey] || {};
+      const dayData = {};
+
+      TASKS.forEach((t) => {
+        if (localDay[t.id] || remoteDay[t.id]) {
+          dayData[t.id] = true;
+        }
+      });
+
+      merged[dateKey] = dayData;
+    });
+
+    return merged;
+  };
+
+  // Realtime Cloud Sync Pull (Fetches marked tasks from cloud & merges additively)
   const fetchCloudLogs = async () => {
     setIsCloudSyncing(true);
     try {
@@ -313,7 +335,7 @@ export default function WinterArcTracker() {
         if (json?.data?.logs) {
           const cloudLogs = json.data.logs;
           setLogs((prev) => {
-            const merged = { ...prev, ...cloudLogs };
+            const merged = mergeLogsAdditive(prev, cloudLogs);
             const fullCompletedDay = {
               water: true, junk_food: true, study_dsa: true, dsa_questions: true, sleep: true, no_fap: true, no_porn: true
             };
@@ -390,7 +412,7 @@ export default function WinterArcTracker() {
   // Persist logs to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem('winter_arc_logs_v13', JSON.stringify(logs));
+      localStorage.setItem('winter_arc_logs_v14', JSON.stringify(logs));
     } catch (e) {
       console.error('Failed to save logs to localStorage', e);
     }
@@ -538,8 +560,11 @@ export default function WinterArcTracker() {
 
     setPendingTaskModal(null);
 
-    // Instant Cloud Sync Push so Laptop & Mobile match instantly
+    // Instant Local Storage & Cloud Sync Push so Laptop & Mobile match instantly
     if (updatedLogsObj) {
+      try {
+        localStorage.setItem('winter_arc_logs_v14', JSON.stringify(updatedLogsObj));
+      } catch (e) {}
       pushCloudLogs(updatedLogsObj);
     }
   };
