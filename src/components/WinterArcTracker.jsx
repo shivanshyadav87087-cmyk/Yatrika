@@ -251,10 +251,10 @@ export default function WinterArcTracker() {
     };
 
     try {
-      // Clear legacy storage versions
-      ['winter_arc_logs', 'winter_arc_logs_v1', 'winter_arc_logs_v2', 'winter_arc_logs_v3', 'winter_arc_logs_v4', 'winter_arc_logs_v5', 'winter_arc_logs_v6', 'winter_arc_logs_v7', 'winter_arc_logs_v8', 'winter_arc_logs_v9', 'winter_arc_logs_v10', 'winter_arc_logs_v11', 'winter_arc_logs_v12'].forEach(k => localStorage.removeItem(k));
+      // Clear legacy storage versions up to v14
+      ['winter_arc_logs', 'winter_arc_logs_v1', 'winter_arc_logs_v2', 'winter_arc_logs_v3', 'winter_arc_logs_v4', 'winter_arc_logs_v5', 'winter_arc_logs_v6', 'winter_arc_logs_v7', 'winter_arc_logs_v8', 'winter_arc_logs_v9', 'winter_arc_logs_v10', 'winter_arc_logs_v11', 'winter_arc_logs_v12', 'winter_arc_logs_v13', 'winter_arc_logs_v14'].forEach(k => localStorage.removeItem(k));
 
-      const saved = localStorage.getItem('winter_arc_logs_v13');
+      const saved = localStorage.getItem('winter_arc_logs_v15');
       const baseline = getPastLogsBaseline();
 
       if (saved) {
@@ -412,7 +412,7 @@ export default function WinterArcTracker() {
   // Persist logs to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem('winter_arc_logs_v14', JSON.stringify(logs));
+      localStorage.setItem('winter_arc_logs_v15', JSON.stringify(logs));
     } catch (e) {
       console.error('Failed to save logs to localStorage', e);
     }
@@ -563,7 +563,7 @@ export default function WinterArcTracker() {
     // Instant Local Storage & Cloud Sync Push so Laptop & Mobile match instantly
     if (updatedLogsObj) {
       try {
-        localStorage.setItem('winter_arc_logs_v14', JSON.stringify(updatedLogsObj));
+        localStorage.setItem('winter_arc_logs_v15', JSON.stringify(updatedLogsObj));
       } catch (e) {}
       pushCloudLogs(updatedLogsObj);
     }
