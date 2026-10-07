@@ -1,10 +1,10 @@
 import React from 'react';
-import MaintenanceView from './components/MaintenanceView';
+import PhishingDetector from './components/PhishingDetector';
 
 export default function App() {
   return (
     <div className="min-h-screen w-full font-sans antialiased bg-slate-950 text-white">
-      <MaintenanceView />
+      <PhishingDetector />
     </div>
   );
 }
