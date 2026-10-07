@@ -391,27 +391,6 @@ export default function PhishingDetector() {
                 )}
               </button>
             </div>
-
-            {/* PRESET QUICK TARGETS */}
-            <div className="pt-4 flex flex-wrap items-center justify-center gap-2">
-              <span className="text-xs font-mono text-slate-400 mr-2">Quick Test Samples:</span>
-              {PRESET_TARGETS.map((preset, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => {
-                    setInputUrl(preset.url);
-                    analyzeUrl(preset.url);
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-mono border cursor-pointer transition-all ${
-                    preset.presetType === 'phishing'
-                      ? 'bg-rose-950/60 text-rose-300 border-rose-500/40 hover:bg-rose-900'
-                      : 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40 hover:bg-emerald-900'
-                  }`}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
           </div>
         </section>
 
