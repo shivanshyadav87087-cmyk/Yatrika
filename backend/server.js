@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { MongoClient } from 'mongodb';
+import { predictPhishing } from './ml_engine.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -230,6 +231,41 @@ app.post('/api/v1/sos/dispatch', async (req, res) => {
     res.status(500).json({ success: false, error: err.message });
   }
 });
+
+/* 4. Real ML Phishing Detection Analysis Endpoint */
+const analyzeHandler = (req, res) => {
+  try {
+    const { url } = req.body || {};
+    if (!url || typeof url !== 'string' || !url.trim()) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid input: 'url' string parameter is required.",
+        url: url || ""
+      });
+    }
+
+    if (url.length > 2048) {
+      return res.status(400).json({
+        success: false,
+        error: "URL length exceeds security threshold (max 2048 characters)."
+      });
+    }
+
+    const result = predictPhishing(url);
+    res.json({
+      success: true,
+      ...result
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      error: "Internal ML Inference Error: " + err.message
+    });
+  }
+};
+
+app.post('/api/v1/analyze', analyzeHandler);
+app.post('/analyze', analyzeHandler);
 
 /* OpenAPI / Swagger Spec JSON Endpoint */
 app.get('/api/v1/docs', (req, res) => {

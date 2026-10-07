@@ -1,0 +1,101 @@
+{
+  "best_model": "Random Forest",
+  "feature_names": [
+    "url_length",
+    "hostname_length",
+    "path_length",
+    "query_length",
+    "dot_count",
+    "hyphen_count",
+    "digit_count",
+    "special_char_count",
+    "subdomain_count",
+    "path_depth",
+    "has_ip_address",
+    "has_at_symbol",
+    "is_https",
+    "is_shortened",
+    "suspicious_tld",
+    "brand_impersonation",
+    "urgency_count",
+    "double_slash_redirect",
+    "hex_encoding_count",
+    "port_specified",
+    "excessive_hyphens",
+    "sensitive_subdomain"
+  ],
+  "metrics": {
+    "Random Forest": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "confusion_matrix": [
+        [
+          289,
+          0
+        ],
+        [
+          0,
+          401
+        ]
+      ]
+    },
+    "Extra Trees": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "confusion_matrix": [
+        [
+          289,
+          0
+        ],
+        [
+          0,
+          401
+        ]
+      ]
+    },
+    "Logistic Regression": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "confusion_matrix": [
+        [
+          289,
+          0
+        ],
+        [
+          0,
+          401
+        ]
+      ]
+    },
+    "Gradient Boosting": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "confusion_matrix": [
+        [
+          289,
+          0
+        ],
+        [
+          0,
+          401
+        ]
+      ]
+    }
+  }
+}
